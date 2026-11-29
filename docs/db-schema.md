@@ -137,3 +137,4 @@ CREATE TABLE ward_properties (
 | 関数 | `count_active_subscribers` / `count_town_demand`（件数だけ返す）、`confirm_subscription` / `unsubscribe`（トークンで確認・停止） | 同上 |
 | `tool_submissions`（新規） | ツール1・2・3・5の入力（`payload` jsonb）。anon は INSERT のみ | `scripts/create-tool-submissions.sql` |
 | 関数 `admin_schema_snapshot`（新規） | DB 構成の書き出し用。service_role のみ実行可 | `scripts/create-schema-snapshot.sql` |
+| `notify_subscribers` / `investor_profiles` / `property_listings` / `qa_questions` / `area_buyer_count` / `tool_submissions` | 2026-11-30 anon・authenticated の INSERT 権限と INSERT ポリシーを削除（個人情報を受け取らない方針） | `scripts/stop-pii-inputs.sql` |
