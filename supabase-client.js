@@ -435,6 +435,7 @@ async function sbGetBuyerCount(townName, propertyType) {
 
 // 買い手候補を登録（匿名・area_buyer_count INSERT）
 async function sbInsertBuyerInterest(townName, propertyType, budgetMax) {
+  return false; // 2026-11: 利用者の入力は外部に送らない
   if (!_sbOK || !_db) return false;
   try {
     const { error } = await _db.from('area_buyer_count').insert({
@@ -516,6 +517,7 @@ function sbLogCardUsage(toolId, cardId, action, resultLabel) {
 // data: 項目名→値 のオブジェクト（日本語キー可）。tool_submissions.payload(jsonb) にそのまま入る。
 // 書き込み専用（anon は読めない）。閲覧は Supabase の Table Editor で行う。
 function sbSaveToolSubmission(tool, data) {
+  return; // 2026-11: 利用者の入力は外部に送らない（個人情報を預からない方針）
   if (!_sbOK || !tool) return Promise.resolve(false);
   var payload = {};
   try {
@@ -583,6 +585,7 @@ function updateCTALink(anchorEl, toolId) {
 // 認証ヘッダーバーのレンダリング
 // ─────────────────────────────────────────────
 function sbRenderAuthBar(containerId) {
+  return; // 2026-11: アカウント登録（メールアドレス）は受け付けない
   const el = document.getElementById(containerId);
   if (!el) return;
   if (!_sbOK) { el.style.display = 'none'; return; }
@@ -616,6 +619,7 @@ let _sbOnLogin  = null;
 let _sbRequired = false;
 
 function sbShowAuthModal({ required = false, onLogin = null } = {}) {
+  return; // 2026-11: アカウント登録（メールアドレス）は受け付けない
   _sbRequired = required;
   _sbOnLogin  = onLogin;
   _sbEnsureModal();
