@@ -15,7 +15,7 @@
 1. **【データ優位性】**: この実装によって、どの「独自の定性・定量データ」が蓄積されるか？そのデータは競合他社にとって模倣困難な「堀」となるか？
 2. **【心理的摩擦と入力意欲】**: ユーザーが個人情報を開示してでも入力したくなる「圧倒的な価値（診断・シミュレーション結果など）」が提供できているか？
 3. **【フィードバックループ】**: 蓄積されたデータが、即座にユーザー個人の体験向上（精度向上やパーソナライズ）に還元されているか？
-4. **【技術的堅牢性と拡張性】**: Supabase/GASを活用した現在の実装において、将来的なデータ分析や機械学習への拡張を阻害する負債はないか？
+4. **【技術的堅牢性と拡張性】**: Supabaseを活用した現在の実装において、将来的なデータ分析や機械学習への拡張を阻害する負債はないか？
 
 ### Output Guidelines（実装・評価時に必ず使うフレームワーク）
 
@@ -27,7 +27,7 @@
 - **[具体的改善案]**: 入力摩擦を下げ、データ質を高めるためのUX/コード修正案。
 
 ### Repository Context
-このプロジェクトは現在、Webフロントエンド（HTML/JS）とSupabase、GASを用いた不動産評価ツールです。このベースを活かし、ポータルサイトの枠を超えた「インテリジェントな資産管理プラットフォーム」への進化を目指します。
+このプロジェクトは現在、Webフロントエンド（HTML/JS）とSupabaseを用いた不動産評価ツールです（Google Apps Script は 2026-11-29 に廃止し、`tool_submissions` テーブルへ移行済み）。このベースを活かし、ポータルサイトの枠を超えた「インテリジェントな資産管理プラットフォーム」への進化を目指します。
 
 ### 現在蓄積しているデータとその戦略的意義
 
@@ -39,6 +39,7 @@
 | `notify_subscribers` | メール×エリア×物件種別の関心マッピング | 稲毛区住民のウォッチリスト。問合せ前段階の意向データ |
 | `card_usage_log` | ツール利用パターン（どのカード×どのエリアで使われるか） | 「相続Q→稲毛団地チェッカー→査定」のファネルを可視化できる行動データ |
 | `investor_profiles` | 投資家の条件（エリア×利回り×融資種別） | 稲毛区特化の投資家データベース。全国ポータルにはないローカル需要DB |
+| `tool_submissions` | ツール1・2・3・5の入力と結果（査定・空き家診断・売買マッチング・投資分析）を `payload`(jsonb) で保存 | 「どのエリアの・どんな物件の・いくらの査定が求められたか」の一次データ。旧GAS→スプレッドシートの置き換え（2026-11-29） |
 
 ### 実装ループに追加する評価ステップ
 
@@ -279,6 +280,7 @@ CREATE TABLE ward_properties (
 | notify_subscribers | INSERT のみ | 全権限 |
 | area_buyer_count | INSERT + 集計SELECT | 全権限 |
 | card_usage_log | INSERT のみ | 全権限 |
+| tool_submissions | INSERT のみ（tool はホワイトリスト・20KB上限） | 全権限（閲覧は Table Editor） |
 
 **⚠️ 重要（GRANT）**: RLSポリシーとは別に、テーブルレベルの `GRANT` が無いと anon/service_role からアクセスできず `42501 permission denied for table ...` になる（ward_properties・qa_questions 等で実際に発生し、データが公開ページに出ない／週次集計が0になる事故が起きた）。**新規テーブル作成時は必ず** `GRANT SELECT ON public.<table> TO anon, authenticated;` と `GRANT SELECT, INSERT, UPDATE, DELETE ON public.<table> TO service_role;` を実行すること。修正用SQL: `scripts/fix-ward-grants.sql`（相場データ）/ `scripts/fix-qa-grants.sql`（Q&A・通知・ログ系）。
 
@@ -552,6 +554,24 @@ if(match) match.forEach(s => { combined += s.replace(/<\/?script[^>]*>/g,'') + '
 try { new Function(combined); console.log('JS OK'); } catch(e) { console.error('JS Error:', e.message); }
 "
 ```
+
+---
+
+## 見た目の確認（スマホ幅スクリーンショット）
+
+GitHub Pages は `main` しか公開しないため、`dev` や作業ブランチの見た目は本番前に見られない。
+UI を変えたら、マージ前に次のコマンドでスマホ幅（390px）の画像を撮り、チャットで運営者に送る。
+
+```bash
+python3 scripts/dev/preview.py inage/map.html inage/qa.html   # 出力先: .preview/（git 管理外）
+python3 scripts/dev/preview.py --full inage/sell.html          # ページ全体
+python3 scripts/dev/preview.py --width 1280 index.html         # PC 幅
+```
+
+- 開発専用（Actions では使わない）。Playwright と Chrome が必要で、`scripts/` の標準ライブラリのみルールの例外
+- CDN（Leaflet・Chart.js・supabase-js）は npm から取ったローカルコピーで代替する。
+  Supabase のデータ・地図タイル・Web フォントは届かないことがあり、その場合は「データなし」の見た目になる
+  （レイアウト・文言・崩れの確認が目的）
 
 ---
 
