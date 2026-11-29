@@ -87,7 +87,7 @@ function post(url, body) {
     const payload = 'data=' + encodeURIComponent(body);
     const options = {
       hostname: urlObj.hostname, path: urlObj.pathname, method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Content-Length': Buffer.byteLength(payload), 'User-Agent': 'TERRA-REALTY-map/1.0 (terra.realty.iam@gmail.com)' },
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Content-Length': Buffer.byteLength(payload), 'User-Agent': 'TERRA-REALTY-map/1.0 (+https://github.com/terra-realty-jp/real-estate)' },
       timeout: 95000,
     };
     const req = https.request(options, res => {

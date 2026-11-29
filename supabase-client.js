@@ -576,7 +576,6 @@ function updateCTALink(anchorEl, toolId) {
     var body = lines.join('\n');
     var subject = encodeURIComponent('不動産についてご相談したい（計算結果あり）');
     var bodyEnc = encodeURIComponent(body);
-    anchorEl.href = 'mailto:terra.realty.iam@gmail.com?subject=' + subject + '&body=' + bodyEnc;
   } catch(e) {}
 }
 
