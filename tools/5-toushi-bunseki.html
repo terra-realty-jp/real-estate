@@ -4624,8 +4624,6 @@
 <script>
 function esc(s){const d=document.createElement('div');d.textContent=String(s??'');return d.innerHTML;}
 function shareLine(text){window.open('https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(location.origin+location.pathname)+'&text='+encodeURIComponent(text),'_blank','noopener,noreferrer');}
-const GAS_URL = 'https://script.google.com/macros/s/AKfycbxLgo-Ghf31C6SyBxh4BiIVC3lz1CfVXplJIqIxoT1-7YDF8T54Uu5IjkcVvU3LQkBglQ/exec';
-
 // 金利参考データ（data/interest-rates.json から起動時ロード）
 var INTEREST_RATE_DATA = null;
 (function loadInterestRates() {
@@ -4667,9 +4665,9 @@ function showRateBanner(d) {
   banner.style.display = 'block';
 }
 
-function sendToGAS(data) {
-  if (!GAS_URL) return;
-  fetch(GAS_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(data) }).catch(() => {});
+// ツールの入力を Supabase（tool_submissions）に保存する。旧 Google Apps Script 送信の置き換え。
+function saveToolData(data) {
+  if (typeof sbSaveToolSubmission === 'function' && data && data.tool) sbSaveToolSubmission(data.tool, data);
 }
 let history = JSON.parse(localStorage.getItem('inv_history') || '[]');
 let cfChart = null, loanChart = null;
@@ -4840,7 +4838,7 @@ function analyze() {
     inp: JSON.parse(JSON.stringify(inp)),
   });
   if(history.length > 50) history = history.slice(0,50);
-  sendToGAS({ tool:'tool5_toushi', 日付:new Date().toLocaleDateString('ja-JP'), 物件名:inp.name, 物件価格_万円:inp.price, 表面利回り_pct:+r.grossYield.toFixed(2), 借入額_万円:inp.loan, NOI_万円:Math.round(r.noi/10000), CCR_pct:+r.ccr.toFixed(2), 投資判定:getVerdict(r).text });
+  saveToolData({ tool:'tool5_toushi', 日付:new Date().toLocaleDateString('ja-JP'), 物件名:inp.name, 物件価格_万円:inp.price, 表面利回り_pct:+r.grossYield.toFixed(2), 借入額_万円:inp.loan, NOI_万円:Math.round(r.noi/10000), CCR_pct:+r.ccr.toFixed(2), 投資判定:getVerdict(r).text });
   if (typeof sbUpsert === 'function' && typeof sbCurrentUser === 'function' && sbCurrentUser()) {
     sbUpsert('inv_history', { id: _hid, name: inp.name, data: { inp: inp, grossYield: r.grossYield, netYield: r.netYield, annualCF: r.annualCF, ccr: r.ccr, verdict: getVerdict(r).type } }).catch(() => {});
   }
