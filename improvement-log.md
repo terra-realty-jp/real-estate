@@ -7477,3 +7477,9 @@ investor_profiles (id, email, town_interests[], property_types[], budget_max, mi
 - **対応内容**:
 
 ---
+
+## 2026-11-29 11:00
+
+- **対象**: CLAUDE.md / docs/* / .claude/skills/* / .claude/agents/reviewer.md / scripts/dev/check.js / scripts/dev/pg-sandbox.sh / scripts/create-schema-snapshot.sql / scripts/generate-db-schema-doc.js / .github/workflows/pr-check.yml / .github/workflows/db-schema-snapshot.yml
+- **施策**: 開発体制（ガイドライン準拠：記憶の外部化・グラウンディング・スキル化・検証ループ）
+- **実装内容**: CLAUDE.md を地図化して docs/ に分割、決定記録を新設。DB 実構成を週1で docs/generated に書き出す仕組み（要 SQL 実行）。定型作業4スキルとレビュー担当エージェント。PR 時の構文・秘密情報チェック
