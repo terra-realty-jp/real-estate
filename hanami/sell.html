@@ -269,17 +269,17 @@
   }
   window.calcYield = calcYield;
 
-  var FALLBACK_DEMAND = {"幕張本郷": 8, "八千代台": 10, "こてはし台": 4, "花見川": 3, "長作": 2, "天戸": 2};
+  // 需要人数は実数だけを表示する（以前は実数0でも固定値を出していた＝誇大表示。2026-11-29 廃止）
 
   function updateDemand() {
     var town = document.getElementById('town_name').value;
     if (!town) { document.getElementById('demand-box').style.display = 'none'; return; }
     var client = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
-    if (!client) { showDemand(town, FALLBACK_DEMAND[town] || 3); return; }
+    if (!client) { document.getElementById('demand-box').style.display = 'none'; return; }
     client.rpc('count_town_demand', { p_town: town }).then(function(res) {
       var c = (!res.error && typeof res.data === 'number') ? res.data : 0;
-      showDemand(town, Math.max(c, FALLBACK_DEMAND[town] || 3));
-    }).catch(function() { showDemand(town, FALLBACK_DEMAND[town] || 3); });
+      if (c > 0) { showDemand(town, c); } else { document.getElementById('demand-box').style.display = 'none'; }
+    }).catch(function() { document.getElementById('demand-box').style.display = 'none'; });
   }
   window.updateDemand = updateDemand;
 
