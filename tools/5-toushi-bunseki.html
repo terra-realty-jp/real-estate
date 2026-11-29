@@ -185,7 +185,7 @@
   "operatingSystem": "Web",
   "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"},
   "featureList": "表面・実質利回り計算, 月次キャッシュフロー分析, 金利上昇ストレステスト, レバレッジ効果・CCR計算, 出口戦略（保有年数別手残り）, NISA vs不動産投資比較, 物件総合スコア診断89軸",
-  "provider": {"@type": "RealEstateAgent", "name": "TERRA REALTY", "email": "removed@example.invalid"}
+  "provider": {"@type": "RealEstateAgent", "name": "TERRA REALTY"}
 }
 </script>
 <script type="application/ld+json">
@@ -4477,7 +4477,6 @@
     <div style="font-size:22px;margin-bottom:8px">📊</div>
     <div style="font-size:15px;font-weight:900;color:var(--gold);margin-bottom:6px">シミュレーションして、次のステップは？</div>
     <div style="font-size:13px;color:var(--text-muted);margin-bottom:16px;line-height:1.7">融資計画・物件選定・出口戦略など<br>TERRA REALTYに無料でご相談いただけます</div>
-    <a href="mailto:removed@example.invalid?subject=不動産投資についてご相談したい&body=投資シミュレーターを使用して疑問が出ました。ご相談させてください。" onclick="updateCTALink(this,5)" style="display:inline-block;background:var(--gold);color:#000;font-weight:700;font-size:14px;padding:12px 28px;border-radius:10px;text-decoration:none;letter-spacing:0.5px">無料相談する →</a>
     <div style="font-size:11px;color:var(--text-muted);margin-top:10px">返信まで1〜2営業日 / 完全無料 / 強引な営業なし</div>
   </div>
 
@@ -5457,10 +5456,6 @@ function renderResult(inp, r) {
     <div style="background:rgba(192,82,43,0.08);border:1px solid rgba(192,82,43,0.2);border-radius:12px;padding:24px;margin-top:16px;text-align:center">
       <div style="font-size:14px;font-weight:700;color:var(--gold);margin-bottom:8px">この物件、実際に購入を検討していますか？</div>
       <div style="font-size:13px;color:var(--text-muted);margin-bottom:16px;line-height:1.7">シミュレーション結果を持って、TERRA REALTYに無料でご相談いただけます。<br>現地調査・融資相談・収益予測のアドバイスを提供しています。</div>
-      <a id="invest-consult-btn" href="${buildInvestEmailURL(inp,r)}" style="display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:#000;font-size:13px;font-weight:700;padding:11px 24px;border-radius:8px;text-decoration:none">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,12 2,6"/></svg>
-        分析結果を添えて相談する →
-      </a>
     </div>
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">
       ${navigator.share ? `<button onclick="shareInvestResult()" style="display:inline-flex;align-items:center;gap:8px;background:rgba(59,130,246,0.15);color:#93c5fd;border:1px solid rgba(59,130,246,0.3);font-size:12px;font-weight:700;padding:9px 20px;border-radius:8px;cursor:pointer;font-family:inherit"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>分析結果をシェア</button>` : ''}
@@ -5576,24 +5571,6 @@ function updateInvChecklist() {
   var doneMsg = document.getElementById('inv-check-done');
   if(fill) fill.style.width = Math.round(totalScore/10*100) + '%';
   if(doneMsg) doneMsg.style.display = done === total ? 'block' : 'none';
-}
-
-function buildInvestEmailURL(inp, r) {
-  const v = getVerdict(r);
-  const fmt = n => Math.round(n/10000).toLocaleString();
-  const body = [
-    `【不動産投資シミュレーション結果】`,
-    `物件名: ${inp.name || '未設定'}`,
-    `購入価格: ${inp.price.toLocaleString()}万円　借入: ${inp.loan.toLocaleString()}万円`,
-    `表面利回り: ${r.grossYield.toFixed(2)}%　実質利回り: ${r.netYield.toFixed(2)}%`,
-    `年間CF: ${r.annualCF>=0?'+':''}${fmt(r.annualCF)}万円　CCR: ${r.ccr.toFixed(2)}%`,
-    `DSCR: ${r.dscr.toFixed(2)}　IRR: ${(r.irr*100).toFixed(1)}%`,
-    `判定: ${v.text}`,
-    ``,
-    `---`,
-    `この物件について詳しくご相談したいです。`,
-  ].join('\n');
-  return `mailto:removed@example.invalid?subject=${encodeURIComponent('投資シミュレーションの結果について相談したい')}&body=${encodeURIComponent(body)}`;
 }
 
 function shareInvestResult() {
@@ -6037,7 +6014,7 @@ function renderCashflow(inp, r) {
           <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:var(--gold);border-radius:2px;display:inline-block"></span>元金返済</span>
           <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:var(--red);border-radius:2px;display:inline-block"></span>利息支払</span>
         </div>
-        ${holdInterest > holdPrincipal ? `<div style="margin-top:12px;padding:10px 12px;background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.2);border-radius:6px;font-size:12px;color:var(--text-muted)">⚠️ 利息が元金を上回っています。繰り上げ返済や借換えを検討すると、利息を削減できる可能性があります。<a href="mailto:removed@example.invalid" style="color:var(--gold);margin-left:6px">専門家に相談→</a></div>` : `<div style="margin-top:12px;padding:10px 12px;background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.2);border-radius:6px;font-size:12px;color:var(--text-muted)">✅ 元金返済が利息を上回っており、効率的なローン構成です。</div>`}
+        ${holdInterest > holdPrincipal ? `<div style="margin-top:12px;padding:10px 12px;background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.2);border-radius:6px;font-size:12px;color:var(--text-muted)">⚠️ 利息が元金を上回っています。繰り上げ返済や借換えを検討すると、利息を削減できる可能性があります。</div>` : `<div style="margin-top:12px;padding:10px 12px;background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.2);border-radius:6px;font-size:12px;color:var(--text-muted)">✅ 元金返済が利息を上回っており、効率的なローン構成です。</div>`}
       </div>`;
     })() : ''}
   `;
@@ -7126,27 +7103,6 @@ function analyzeSimple() {
 }
 
 
-function buildExitConsultMailto(inp, r, best) {
-  var fmtM = function(n) { return Math.round(n/10000).toLocaleString(); };
-  var sign = best.netProfit >= 0 ? '+' : '';
-  var body = [
-    '出口戦略シミュレーション結果についての相談',
-    '',
-    '物件名: ' + inp.name,
-    '購入価格: ' + inp.price.toLocaleString() + '万円 借入: ' + inp.loan.toLocaleString() + '万円',
-    '保有期間（計画）: ' + inp.hold + '年',
-    '',
-    '最適売却タイミング: ' + best.y + '年目',
-    '売却手取り（税引後）: ' + fmtM(best.afterTaxProceeds) + '万円',
-    '累積CF: ' + fmtM(best.cumCF) + '万円',
-    '税引後総収益: ' + sign + fmtM(best.netProfit) + '万円',
-    '',
-    '---',
-    '実際の売却タイミングや出口戦略についてご相談したいです。',
-  ].join('\n');
-  return 'mailto:removed@example.invalid?subject=' + encodeURIComponent('出口戦略の相談（シミュレーション結果あり）') + '&body=' + encodeURIComponent(body);
-}
-
 function renderExitMilestoneCard(inp, yearData, best) {
   var fM = function(n){return Math.round(n/10000).toLocaleString();};
   var fP = function(n){return(n>=0?'+':'')+n.toFixed(1)+'%';};
@@ -7279,7 +7235,6 @@ function renderExit(inp, r) {
   var cta = '<div style="background:rgba(192,82,43,0.06);border:1px solid rgba(192,82,43,0.25);border-radius:12px;padding:20px 24px;text-align:center;margin-top:4px">'
     +'<div style="font-size:16px;font-weight:700;margin-bottom:8px">最適な売却タイミングをプロに相談</div>'
     +'<p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;line-height:1.8">エリアの相場動向・税務・出口戦略は数字だけでは判断できない要素があります。<br>TERRA REALTYでは、データに基づいた売り時アドバイスを無料でご提供しています。</p>'
-    +'<a href="'+buildExitConsultMailto(inp,r,best)+'" class="btn btn-gold">無料で売却相談する &#8594;</a>'
   +'</div>';
   var milestoneCard = renderExitMilestoneCard(inp, yearData, best);
   document.getElementById('exit-content').innerHTML = milestoneCard + bCard + taxNote + tbl + cta;
@@ -7468,7 +7423,6 @@ function showQuizResult(el) {
         ${QUIZ_TYPES[second[0]].desc}
       </div>`:''}
       <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
-        <a href="mailto:removed@example.invalid?subject=${encodeURIComponent('投資タイプ診断結果について：'+t.name)}&body=${encodeURIComponent('診断結果：'+t.name+'\n\n具体的にどんな物件が候補になるか教えていただけますか？')}" class="btn btn-gold" style="text-align:center;text-decoration:none">この結果についてTERRA REALTYに相談する →</a>
         <button onclick="quizStep=0;quizAnswers=[];renderQuiz()" class="btn btn-outline">もう一度診断する</button>
         <button onclick="prefillAndSim('${top[0]}')" class="btn btn-outline">📊 モデル物件でシミュレーション →</button>
       </div>
@@ -9495,7 +9449,7 @@ function calcCFStability() {
   html += '<div style="margin-top:10px"><button onclick="shareLine(\'' + cfsShareMsg + '\')" style="width:100%;padding:10px;background:#06C755;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer">📤 LINEでシェアする</button></div>';
   html += '<div style="margin-top:12px;padding:12px 14px;background:rgba(192,82,43,0.07);border:1px solid rgba(192,82,43,0.3);border-radius:10px;text-align:center">';
   html += '<div style="font-size:11px;color:var(--text-muted);margin-bottom:8px">CF安定性を高める具体策について、プロに無料相談できます</div>';
-  html += '<a href="mailto:removed@example.invalid?subject=投資物件のCF安定化について相談したい&body=' + encodeURIComponent('CF安定性診断をしました。\n\n安定性スコア: ' + total + '/' + maxTotal + '点（' + pct + '%）\nグレード: ' + grade.label + '\n\nCF安定化のための改善策についてご相談させてください。') + '" onclick="updateCTALink(this,5)" style="display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:#000;font-weight:700;font-size:13px;padding:10px 20px;border-radius:8px;text-decoration:none;min-height:44px">TERRA REALTYに無料相談する →</a>';
+  html += '';
   html += '</div>';
   el.innerHTML = html;
 }
@@ -10552,7 +10506,7 @@ function calcQuickCheck() {
   html += '<div style="margin-top:10px"><button onclick="shareLine(\'' + qcShareMsg + '\')" style="width:100%;padding:10px;background:#06C755;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer">📤 LINEでシェアする</button></div>';
   html += '<div style="margin-top:12px;padding:12px 14px;background:rgba(192,82,43,0.07);border:1px solid rgba(192,82,43,0.3);border-radius:10px;text-align:center">';
   html += '<div style="font-size:11px;color:var(--text-muted);margin-bottom:8px">この物件について、プロの投資家目線で詳しく分析してもらえます</div>';
-  html += '<a href="mailto:removed@example.invalid?subject=投資物件の購入判断について相談したい&body=' + encodeURIComponent('投資物件クイック診断をしました。\n\n物件価格: ' + price + '万円\n月額家賃: ' + monthRent + '万円（年間' + rent + '万円）\n表面利回り: ' + grossYield.toFixed(1) + '%\n月手残り概算: ' + (cfMan >= 0 ? '+' : '') + cfMan + '万円\n判定: ' + verdictShort + '\n\nより詳しい分析と購入判断についてご相談させてください。') + '" onclick="updateCTALink(this,5)" style="display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:#000;font-weight:700;font-size:13px;padding:10px 20px;border-radius:8px;text-decoration:none;min-height:44px">TERRA REALTYに無料相談する →</a>';
+  html += '';
   html += '</div>';
   html += '</div>';
   el.innerHTML = html;
@@ -11052,7 +11006,7 @@ function calcLoanTermCFComp() {
   html += '<div style="margin-top:10px"><button onclick="shareLine(\'' + ltcShareMsg + '\')" style="width:100%;padding:10px;background:#06C755;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer">📤 LINEでシェアする</button></div>';
   html += '<div style="margin-top:12px;padding:12px 14px;background:rgba(192,82,43,0.07);border:1px solid rgba(192,82,43,0.3);border-radius:10px;text-align:center">';
   html += '<div style="font-size:11px;color:var(--text-muted);margin-bottom:8px">融資条件や返済期間の最適化を、プロに無料相談できます</div>';
-  html += '<a href="mailto:removed@example.invalid?subject=不動産投資の融資条件について相談したい&body=' + encodeURIComponent('返済期間CFシミュレーションをしました。\n\n最適返済期間: ' + best.term + '年\n最適時の月手残り: ' + (bestCFMan >= 0 ? '+' : '') + bestCFMan + '万円\n期間による差: ' + cfDiff + '万円/月\n\n融資条件や返済期間の最適化についてご相談させてください。') + '" onclick="updateCTALink(this,5)" style="display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:#000;font-weight:700;font-size:13px;padding:10px 20px;border-radius:8px;text-decoration:none;min-height:44px">TERRA REALTYに無料相談する →</a>';
+  html += '';
   html += '</div>';
   el.innerHTML = html;
 }
@@ -14011,7 +13965,7 @@ function calcInheritInvestDecision() {
     + '💡 ' + (winner === 'sell'
       ? '家賃収入の実質利回りが低く（経費が多い・家賃が安い）、かつ資産運用利回りが高い場合は「今売る」が有利です。ただし売却タイミング・税金・運用リスクは実際に税理士・不動産会社に相談することをお勧めします。'
       : '賃貸運用の実質利回りが高く（空室率が低い・経費が抑えられている）、物件価値の下落が緩やかな場合は「持ち続ける」が有利です。ただしこれは単純比較のため、実際の税務は税理士にご確認ください。')
-    + '<br><a href="mailto:removed@example.invalid?subject=相続した賃貸物件の売却判断について" style="color:var(--gold)">→ TERRA REALTYに無料相談</a></div>';
+    + '<br></div>';
 
   var shareVal = Math.abs(diff);
   var shareMsg = '相続した' + propVal + '万円の賃貸物件、10年持ち続けると' + (winner === 'sell' ? '今売るより' + shareVal + '万円損！' : '今売るより' + shareVal + '万円得！') + '管理の手間を考えたらどちらが正解か試算してみました\n▶ 無料で試算する\n不動産かんたんツール（TERRA REALTY）';

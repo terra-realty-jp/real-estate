@@ -183,7 +183,6 @@
 
   <div style="background:var(--dark2);border:1px solid rgba(0,0,0,0.07);border-radius:12px;padding:20px 24px;text-align:center">
     <p style="font-size:13px;color:var(--text-muted);line-height:1.7;margin-bottom:14px">すぐに相談したい方は無料相談をご利用ください。緑区専門のスタッフが対応します。</p>
-    <a href="mailto:removed@example.invalid?subject=緑区の不動産相談" style="display:inline-flex;align-items:center;gap:8px;background:#c0522b;color:#fff;border-radius:10px;padding:11px 24px;font-size:14px;font-weight:700;text-decoration:none">無料相談する →</a>
   </div>
 
 </main>
@@ -244,10 +243,9 @@ function submitPost(){
   var record={session_id:'anon_'+Date.now(),category:cat,town_name:town||'緑区全般',title:title,body:body,status:'pending',source:'user'};
   try{
     var client=typeof getSupabaseClient==='function'?getSupabaseClient():null;
-    // 保存に失敗したときは投稿内容を失わないよう、メール送信に切り替える
+    // 保存に失敗したときは、その旨を伝える（メール送信には切り替えない）
     var postFallback=function(){
-      window.location.href='mailto:removed@example.invalid?subject='+encodeURIComponent('【Q&A投稿】'+title)+
-        '&body='+encodeURIComponent('【緑区Q&A投稿】\n\nカテゴリ：'+cat+'\nエリア：'+(town||'緑区全般')+'\nタイトル：'+title+'\n\n'+body);
+      alert('送信できませんでした。時間をおいて、もう一度お試しください。'); return;
       showPostSuccess();
     };
     if(client){client.from('qa_questions').insert(record).then(function(res){ if(res&&res.error){postFallback();}else{showPostSuccess();} }).catch(postFallback);}

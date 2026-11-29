@@ -404,9 +404,7 @@
     <p style="font-size:13px;color:var(--text-muted);line-height:1.7;margin-bottom:14px">
       「今すぐ相談したい」方は、無料メール相談をご利用ください。
     </p>
-    <a href="mailto:removed@example.invalid?subject=中央区の不動産Q&A相談" style="display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:#fff;border-radius:10px;padding:11px 24px;font-size:14px;font-weight:700;text-decoration:none">
-      無料相談する →
-    </a>
+    
   </div>
 
 </main>
@@ -483,10 +481,9 @@ function submitQuestion() {
     document.getElementById('q-success').style.display = 'block';
   };
 
-  // 保存に失敗したときは投稿内容を失わないよう、メール送信に切り替える
+  // 保存に失敗したときは、その旨を伝える（メール送信には切り替えない）
   var fallback = function() {
-    window.location.href = 'mailto:removed@example.invalid?subject=' + encodeURIComponent('【Q&A投稿】' + title) +
-      '&body=' + encodeURIComponent('【中央区Q&A投稿】\n\nカテゴリ：' + cat + '\nエリア：' + (town || '未指定') + '\nタイトル：' + title + '\n\n' + body);
+    alert('送信できませんでした。時間をおいて、もう一度お試しください。'); return;
     done();
   };
   if (!client) { fallback(); return; }
