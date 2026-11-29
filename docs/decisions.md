@@ -13,6 +13,12 @@
 
 ---
 
+## 2026-11-30 個人情報を受け取らない（入力窓口をすべて閉じる・問い合わせ窓口も置かない）
+- **決定**: メール通知・物件登録・投資家登録・Q&A 投稿・ツール入力の送信・AI査定の相談フォームとメール保存・アカウント登録を止める。notify/sell ページは「受付終了」だけの noindex ページにし、サイトマップとリンクから外す。プライバシーポリシーを実態（GA4・匿名の利用記録・端末内保存）に合わせて書き直し、問い合わせ窓口は置かない
+- **理由**: 運営者の決定（問い合わせは受け付けない／保有している個人情報はない）。個人情報を預からなければ、開示請求などの窓口を置く必要もない。旧ポリシーは「アクセス解析なし」「外部送信なし」と書いており、実態と違っていた
+- **残した入力**: 匿名の利用記録（card_usage_log）のみ
+- **影響**: 各区 `notify.html`・`sell.html`・`qa.html`、`tools/1`・`tools/3`、`supabase-client.js`（`sbSaveToolSubmission`・`sbInsertBuyerInterest`・`sbRenderAuthBar`・`sbShowAuthModal` を無効化）、`privacy.html`、`sitemap.xml`。DB 側は `scripts/stop-pii-inputs.sql`（本番反映後に実行）。Supabase の新規登録（Authentication の Allow new users to sign up）もオフにする。メール送信の定期実行（send-confirmations・match-notify・inage-email-notify）も止めた（手動実行のみ残す）。稲毛区の「買い手候補数」は根拠のない固定値だったため表示を終了
+
 ## 2026-11-29 開発体制をガイドライン（記憶の外部化・グラウンディング・スキル化・検証ループ）に沿って整備
 - **決定**: CLAUDE.md を「地図」にし、内容を `docs/` に分割。DB の実構成を週1で自動書き出し。定型作業を `.claude/skills/` に、レビュー担当を `.claude/agents/` に定義。PR 時に自動チェックを実行
 - **理由**: 782行の単一ファイルでは必要な情報に辿り着きにくく、DB 定義も実態と乖離していた。スマホ運用ではチャットで毎回手順を説明するコストが大きい
