@@ -511,6 +511,27 @@ function sbLogCardUsage(toolId, cardId, action, resultLabel) {
   }
 }
 
+// ツールの入力・結果を保存（旧: Google Apps Script → スプレッドシート）
+// tool: 'tool1_satei' / 'tool2_akiya' / 'tool3_matching' / 'tool5_toushi'
+// data: 項目名→値 のオブジェクト（日本語キー可）。tool_submissions.payload(jsonb) にそのまま入る。
+// 書き込み専用（anon は読めない）。閲覧は Supabase の Table Editor で行う。
+function sbSaveToolSubmission(tool, data) {
+  if (!_sbOK || !tool) return Promise.resolve(false);
+  var payload = {};
+  try {
+    Object.keys(data || {}).slice(0, 40).forEach(function(k) {
+      if (k === 'tool') return;
+      var v = data[k];
+      if (v === undefined || v === null || v === '') return;
+      payload[String(k).slice(0, 40)] = (typeof v === 'number' || typeof v === 'boolean') ? v : String(v).slice(0, 2000);
+    });
+  } catch(e) {}
+  return _db.from('tool_submissions')
+    .insert({ tool: tool, payload: payload, session_id: _getSessionId() })
+    .then(function(res) { return !(res && res.error); })
+    .catch(function() { return false; });
+}
+
 // よく使うカードTOP N を返す
 function sbGetTopCards(toolId, limit) {
   const key = _USAGE_LS_PREFIX + toolId;

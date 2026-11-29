@@ -4879,11 +4879,9 @@
 </div>
 
 <script>
-const GAS_URL = 'https://script.google.com/macros/s/AKfycbxLgo-Ghf31C6SyBxh4BiIVC3lz1CfVXplJIqIxoT1-7YDF8T54Uu5IjkcVvU3LQkBglQ/exec';
-
-function sendToGAS(data) {
-  if (!GAS_URL) return;
-  fetch(GAS_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(data) }).catch(() => {});
+// ツールの入力を Supabase（tool_submissions）に保存する。旧 Google Apps Script 送信の置き換え。
+function saveToolData(data) {
+  if (typeof sbSaveToolSubmission === 'function' && data && data.tool) sbSaveToolSubmission(data.tool, data);
 }
 
 function esc(s){const d=document.createElement('div');d.textContent=String(s??'');return d.innerHTML;}
@@ -6685,7 +6683,7 @@ function calcAndShowResult() {
   }
   const _toastMsg = lead.name || lead.phone ? '連絡先と査定結果を保存しました ✓' : '査定結果を履歴に保存しました ✓';
   showHistoryToast(_toastMsg);
-  sendToGAS({ tool: 'tool1_satei', 日付: lead.date, 名前: lead.name || '', 電話: lead.phone || '', メール: lead.email || '', 売却時期: lead.timing || '', エリア: lead.area, 物件種別: lead.propType, 面積_sqm: lead.sqm, 築年数: lead.age, 査定価格_万円: Math.round(lead.estimatePrice / 10000), 備考: lead.remarks || '' });
+  saveToolData({ tool: 'tool1_satei', 日付: lead.date, 名前: lead.name || '', 電話: lead.phone || '', メール: lead.email || '', 売却時期: lead.timing || '', エリア: lead.area, 物件種別: lead.propType, 面積_sqm: lead.sqm, 築年数: lead.age, 査定価格_万円: Math.round(lead.estimatePrice / 10000), 備考: lead.remarks || '' });
   if (typeof sbUpsert === 'function' && typeof sbCurrentUser === 'function' && sbCurrentUser()) {
     sbUpsert('satei_leads', { id: lead.id, pref: pref, prop_type: propType, area_sqm: lead.sqm, age_years: lead.age, price: lead.estimatePrice, lead_name: lead.name || '', phone: lead.phone || '', email: lead.email || '', remarks: lead.remarks || '' }).catch(() => {});
   }
