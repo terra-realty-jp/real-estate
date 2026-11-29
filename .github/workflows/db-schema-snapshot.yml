@@ -1,0 +1,50 @@
+name: DB構成の書き出し（docs/generated/db-schema.md）
+
+# Supabase の実際の構成（表・列・ポリシー・権限・関数）を週1回 docs に書き出す。
+# AI が DB を触る前に「事実」を参照できるようにするため（グラウンディング）。
+# 開発用の資料なので main ではなく dev に直接コミットする（行データは含まない）。
+on:
+  schedule:
+    - cron: '17 21 * * 0'   # 毎週月曜 6:17 JST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: db-schema-snapshot
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout dev
+        uses: actions/checkout@v4
+        with:
+          ref: dev
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: 書き出し
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: node scripts/generate-db-schema-doc.js
+
+      - name: 変更があれば dev にコミット
+        run: |
+          # 取得日時の行だけが変わった場合はコミットしない
+          if git diff --quiet -I '^> 取得日時:' -- docs/generated/db-schema.md && git ls-files --error-unmatch docs/generated/db-schema.md >/dev/null 2>&1; then
+            echo "構成に変更なし"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add docs/generated/db-schema.md
+          git commit -m "docs: DB構成のスナップショットを更新"
+          git push origin HEAD:dev
