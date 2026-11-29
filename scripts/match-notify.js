@@ -214,10 +214,6 @@ function buildEmailBody(listing, inv) {
       </table>
     </div>
 
-    <a href="mailto:removed@example.invalid?subject=${encodeURIComponent(`【物件照会】${plain(listing.town_name, 20)} ${num(listing.hope_price) ?? ''}万円`)}"
-       style="display:block;text-align:center;background:#c0522b;color:#fff;text-decoration:none;padding:14px;border-radius:10px;font-size:15px;font-weight:700;margin-bottom:16px">
-      この物件の詳細を問い合わせる →
-    </a>
 
     <div style="background:#f5ede8;border-radius:10px;padding:14px;font-size:11px;color:#6b6058;line-height:1.8">
       📍 <strong>周辺相場の確認はこちら：</strong>

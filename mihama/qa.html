@@ -207,10 +207,6 @@
     </div>
   </div>
 
-  <div style="background:var(--dark2);border:1px solid rgba(0,0,0,0.07);border-radius:12px;padding:20px 24px;text-align:center">
-    <p style="font-size:13px;color:var(--text-muted);line-height:1.7;margin-bottom:14px">すぐに相談したい方は無料相談をご利用ください。美浜区専門のスタッフが対応します。</p>
-    <a href="mailto:removed@example.invalid?subject=美浜区の不動産相談" style="display:inline-flex;align-items:center;gap:8px;background:#c0522b;color:#fff;border-radius:10px;padding:11px 24px;font-size:14px;font-weight:700;text-decoration:none">無料相談する →</a>
-  </div>
 
 </main>
 
@@ -346,11 +342,11 @@ function submitPost() {
   var sessionId = 'anon_' + Date.now();
   var record = { session_id: sessionId, category: cat, town_name: town || '美浜区全般', title: title, body: body, status: 'pending', source: 'user' };
 
-  // 保存に失敗したときは投稿内容を失わないよう、メール送信に切り替える
+  // 保存に失敗したときは、その旨を伝える（メール送信には切り替えない）
   var postFallback = function() {
-    window.location.href = 'mailto:removed@example.invalid?subject=' + encodeURIComponent('【Q&A投稿】' + title) +
-      '&body=' + encodeURIComponent('【美浜区Q&A投稿】\n\nカテゴリ：' + cat + '\nエリア：' + (town || '美浜区全般') + '\nタイトル：' + title + '\n\n' + body);
-    showPostSuccess();
+    var _b = document.getElementById('post-btn');
+    if (_b) { _b.disabled = false; _b.textContent = '投稿する'; }
+    alert('送信できませんでした。時間をおいて、もう一度お試しください。');
   };
   try {
     var client = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
@@ -383,88 +379,6 @@ function showPostSuccess() {
   } catch(e) { renderQA(getFiltered(allItems)); }
 })();
 </script>
-
-<div id="exit-popup" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:9999;align-items:center;justify-content:center;padding:16px">
-  <div style="background:#fff;border-radius:16px;max-width:420px;width:100%;padding:28px 24px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,0.25)">
-    <button onclick="closeExitPopup()" style="position:absolute;top:12px;right:14px;background:none;border:none;font-size:20px;color:#999;cursor:pointer;line-height:1">×</button>
-    <div style="font-size:20px;margin-bottom:6px">📧</div>
-    <h3 style="font-size:17px;font-weight:900;color:#1a1917;margin-bottom:6px;line-height:1.4">美浜区の相場が動いたら<br>メールでお知らせします</h3>
-    <p style="font-size:12px;color:#6b6058;margin-bottom:16px;line-height:1.6">地価更新・近隣成約情報を無料でお届け。<br>今すぐ動かなくても、情報だけ受け取れます。</p>
-    <div id="exit-popup-form">
-      <input type="email" id="ep-email" placeholder="メールアドレス（例: taro@example.com）" style="width:100%;padding:11px 14px;border:1.5px solid #e0dbd5;border-radius:8px;font-size:14px;font-family:inherit;margin-bottom:10px;box-sizing:border-box">
-      <select id="ep-area" style="width:100%;padding:11px 14px;border:1.5px solid #e0dbd5;border-radius:8px;font-size:14px;font-family:inherit;margin-bottom:14px;box-sizing:border-box;background:#fff">
-        <option value="">関心エリアを選択（任意）</option>
-        <option value="検見川浜">検見川浜</option>
-        <option value="磯辺">磯辺</option>
-        <option value="幕張">幕張</option>
-        <option value="高洲">高洲</option>
-        <option value="稲毛海岸">稲毛海岸</option>
-        <option value="打瀬">打瀬</option>
-        <option value="浜田">浜田</option>
-        <option value="美浜">美浜</option>
-        <option value="新港">新港</option>
-        <option value="美浜区全般">美浜区全般</option>
-      </select>
-      <button onclick="submitExitPopup()" id="ep-btn" style="width:100%;padding:13px;background:#c0522b;color:#000;border:none;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:10px">無料で通知を受け取る</button>
-      <button onclick="closeExitPopup()" style="width:100%;padding:9px;background:none;border:none;font-size:12px;color:#999;cursor:pointer;font-family:inherit">今はいい</button>
-    </div>
-    <div id="exit-popup-success" style="display:none;text-align:center;padding:12px 0">
-      <div style="font-size:24px;margin-bottom:8px">✅</div>
-      <div style="font-size:14px;font-weight:700;color:#1a1917;margin-bottom:4px">確認メールを送ります</div>
-      <div style="font-size:12px;color:#6b6058">メール内のリンクを押すと登録が完了します（15分ほどで届きます）</div>
-    </div>
-  </div>
-</div>
-<script>
-(function() {
-  var POPUP_KEY = 'ep_shown_mihama';
-  if (sessionStorage.getItem(POPUP_KEY)) return;
-  var shown = false;
-  function showPopup() {
-    if (shown) return; shown = true;
-    sessionStorage.setItem(POPUP_KEY, '1');
-    var el = document.getElementById('exit-popup');
-    if (el) el.style.display = 'flex';
-  }
-  document.addEventListener('mouseleave', function(e) { if (e.clientY <= 0) showPopup(); });
-  var lastY = window.scrollY, upDelta = 0;
-  window.addEventListener('scroll', function() {
-    var curr = window.scrollY;
-    if (curr < lastY) { upDelta += lastY - curr; } else { upDelta = 0; }
-    lastY = curr; if (upDelta > 300 && curr < 200) showPopup();
-  }, { passive: true });
-  setTimeout(showPopup, 60000);
-})();
-function closeExitPopup() { var el = document.getElementById('exit-popup'); if (el) el.style.display = 'none'; }
-function submitExitPopup() {
-  var email = (document.getElementById('ep-email').value || '').trim();
-  var area = document.getElementById('ep-area').value;
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    document.getElementById('ep-email').style.borderColor = '#dc2626'; return;
-  }
-  document.getElementById('ep-email').style.borderColor = '#e0dbd5';
-  var btn = document.getElementById('ep-btn');
-  btn.disabled = true; btn.textContent = '登録中…';
-  var towns = area ? [area] : ['美浜区全般'];
-  var record = { email: email, town_interests: towns, property_type: 'any', notify_freq: 'monthly', is_active: true };
-  try {
-    var client = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
-    if (client) {
-      client.from('notify_subscribers').insert(record).then(function(res) { if (res && res.error) { epFallback(email, towns); } else { showEPSuccess(); } }).catch(function() { epFallback(email, towns); });
-    } else { epFallback(email, towns); }
-  } catch(e) { epFallback(email, towns); }
-}
-function epFallback(email, towns) {
-  window.open('mailto:removed@example.invalid?subject=' + encodeURIComponent('美浜区相場通知登録') + '&body=' + encodeURIComponent('【通知登録】\nメール：' + email + '\nエリア：' + towns.join('・')));
-  showEPSuccess();
-}
-function showEPSuccess() {
-  var f = document.getElementById('exit-popup-form'), s = document.getElementById('exit-popup-success');
-  if (f) f.style.display = 'none'; if (s) s.style.display = 'block';
-  setTimeout(closeExitPopup, 2500);
-}
-</script>
-
 <script>
 document.addEventListener('click', function(e){
   try {
