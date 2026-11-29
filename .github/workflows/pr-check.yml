@@ -1,0 +1,47 @@
+name: PR チェック（構文・秘密情報）
+
+# dev / main 向けの PR で自動実行する。失敗したらマージ前に直す。
+on:
+  pull_request:
+    branches: [dev, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: 構文チェック（PR で変わったファイル）
+        env:
+          BASE_REF: origin/${{ github.base_ref || 'dev' }}
+        run: node scripts/dev/check.js
+
+      - name: 秘密情報の混入チェック
+        # service_role キー・Resend キーなど「公開してはいけない値」の形をしたものが差分に入っていないか
+        env:
+          BASE_REF: origin/${{ github.base_ref || 'dev' }}
+        run: |
+          set -e
+          PATTERN='(eyJhbGciOi[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}|sb_secret_[A-Za-z0-9_-]{10,}|re_[A-Za-z0-9]{8,}_[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{30,}|GOCSPX-[A-Za-z0-9_-]{10,}|AIza[0-9A-Za-z_-]{35})'
+          if git diff "$BASE_REF"...HEAD -- . ':(exclude)*.png' ':(exclude)*.jpg' | grep '^+' | grep -E "$PATTERN"; then
+            echo "::error::秘密情報らしき文字列が差分に含まれています。値を削除し、キーは作り直してください（Secrets に置く）。"
+            exit 1
+          fi
+          echo "秘密情報は見つかりませんでした"
