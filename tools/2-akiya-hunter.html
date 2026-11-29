@@ -4593,11 +4593,9 @@
 function esc(s){const d=document.createElement('div');d.textContent=String(s??'');return d.innerHTML;}
 function shareLine(text){window.open('https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(location.origin+location.pathname)+'&text='+encodeURIComponent(text),'_blank','noopener,noreferrer');}
 
-const GAS_URL = 'https://script.google.com/macros/s/AKfycbxLgo-Ghf31C6SyBxh4BiIVC3lz1CfVXplJIqIxoT1-7YDF8T54Uu5IjkcVvU3LQkBglQ/exec';
-
-function sendToGAS(data) {
-  if (!GAS_URL) return;
-  fetch(GAS_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(data) }).catch(() => {});
+// ツールの入力を Supabase（tool_submissions）に保存する。旧 Google Apps Script 送信の置き換え。
+function saveToolData(data) {
+  if (typeof sbSaveToolSubmission === 'function' && data && data.tool) sbSaveToolSubmission(data.tool, data);
 }
 
 // ===== チェックリスト定義（空き家オーナー向け緊急度診断）=====
@@ -6255,7 +6253,7 @@ function saveDeal() {
   document.getElementById('d_score').value = score;
   document.getElementById('d_status').value = score >= 50 ? 'contact' : 'prospect';
   const _rank = (document.getElementById('scoreRank')?.textContent || '').replace('ランク ', '');
-  sendToGAS({ tool: 'tool2_akiya', 日付: new Date().toLocaleDateString('ja-JP'), 住所: addr, 緊急度スコア: score, ランク: _rank, チェック数: checked.size });
+  saveToolData({ tool: 'tool2_akiya', 日付: new Date().toLocaleDateString('ja-JP'), 住所: addr, 緊急度スコア: score, ランク: _rank, チェック数: checked.size });
   openNewDealModal();
 }
 
