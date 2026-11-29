@@ -585,7 +585,9 @@ function updateCTALink(anchorEl, toolId) {
 // 認証ヘッダーバーのレンダリング
 // ─────────────────────────────────────────────
 function sbRenderAuthBar(containerId) {
-  return; // 2026-11: アカウント登録（メールアドレス）は受け付けない
+  // 2026-11: アカウント登録（メールアドレス）は受け付けない。帯ごと隠す
+  var _el = document.getElementById(containerId); if (_el) _el.style.display = 'none';
+  return;
   const el = document.getElementById(containerId);
   if (!el) return;
   if (!_sbOK) { el.style.display = 'none'; return; }

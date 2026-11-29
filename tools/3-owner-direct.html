@@ -237,7 +237,6 @@
   <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/real-estate/sw.js").catch(function(){});}</script>
 </head>
 <body>
-<div id="sb-auth-bar" style="background:#0f1729;border-bottom:1px solid rgba(192,82,43,0.12);padding:8px 28px;display:flex;align-items:center;gap:8px;min-height:38px;font-family:'Noto Sans JP',sans-serif"></div>
 
 <nav class="topnav">
   <a href="../index.html" class="back-link">
@@ -262,7 +261,6 @@
   <button class="tab-btn" onclick="switchTab('matching')">✨ AIマッチング</button>
   <button class="tab-btn" onclick="switchTab('pipeline')">📊 商談パイプライン</button>
   <button class="tab-btn" onclick="switchTab('fee')">💰 手数料シミュ</button>
-  <button class="tab-btn" onclick="switchTab('inage_match')" style="color:#c0522b">📍 稲毛区需要</button>
 </div>
 
 <!-- 売主タブ -->
@@ -552,90 +550,7 @@
 <!-- 手数料シミュタブ -->
 <!-- 稲毛区ローカルマッチングタブ -->
 <div id="tab-inage_match" class="tab-content">
-<div class="main">
-  <div style="margin-bottom:16px">
-    <a href="../inage/index.html" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#c0522b;text-decoration:none;background:rgba(192,82,43,0.08);border:1px solid rgba(192,82,43,0.2);border-radius:20px;padding:5px 12px">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-      稲毛区専用ページに戻る
-    </a>
-  </div>
-  <h1 class="page-title">稲毛区の<span>買い手需要を見る</span></h1>
-  <p class="page-desc">「長沼町周辺で家を探している人が今何人いるか」がわかります。エリアを絞ることで、大手ポータルにはない「自分に関係ある需要の温度感」が見えます。</p>
-
-  <div style="background:var(--dark2);border:1px solid rgba(0,0,0,0.07);border-radius:14px;padding:24px;margin-bottom:24px">
-    <div style="font-size:14px;font-weight:700;margin-bottom:16px">エリアと条件を選んでください</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:20px">
-      <div>
-        <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:6px">エリア<span style="color:var(--gold)">*</span></label>
-        <select id="im-town" onchange="renderInageMatch()" style="width:100%;background:var(--dark3);border:1px solid rgba(0,0,0,0.1);border-radius:8px;padding:10px 12px;color:var(--text);font-size:14px;font-family:inherit;outline:none">
-          <option value="">エリアを選択</option>
-          <option value="長沼町">長沼町</option>
-          <option value="天台">天台</option>
-          <option value="穴川">穴川</option>
-          <option value="小仲台">小仲台</option>
-          <option value="作草部">作草部</option>
-          <option value="稲毛本町">稲毛本町</option>
-          <option value="宮野木町">宮野木町</option>
-          <option value="緑町">緑町</option>
-          <option value="轟町">轟町</option>
-          <option value="萩台町">萩台町</option>
-          <option value="千草台">千草台</option>
-          <option value="柏台">柏台</option>
-        </select>
-      </div>
-      <div>
-        <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:6px">物件種別</label>
-        <select id="im-type" onchange="renderInageMatch()" style="width:100%;background:var(--dark3);border:1px solid rgba(0,0,0,0.1);border-radius:8px;padding:10px 12px;color:var(--text);font-size:14px;font-family:inherit;outline:none">
-          <option value="all">すべて</option>
-          <option value="house">一戸建て</option>
-          <option value="mansion">マンション・団地</option>
-          <option value="land">土地</option>
-        </select>
-      </div>
-      <div>
-        <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:6px">予算上限（任意）</label>
-        <select id="im-budget" style="width:100%;background:var(--dark3);border:1px solid rgba(0,0,0,0.1);border-radius:8px;padding:10px 12px;color:var(--text);font-size:14px;font-family:inherit;outline:none">
-          <option value="">指定なし</option>
-          <option value="1500">〜1,500万円</option>
-          <option value="2000">〜2,000万円</option>
-          <option value="2500">〜2,500万円</option>
-          <option value="3000">〜3,000万円</option>
-          <option value="4000">〜4,000万円</option>
-          <option value="5000">〜5,000万円</option>
-          <option value="99999">5,000万円超</option>
-        </select>
-      </div>
-    </div>
-    <style>@media(max-width:600px){#im-grid{grid-template-columns:1fr 1fr!important}}</style>
-    <div id="inage-demand-display" style="background:var(--dark3);border-radius:10px;padding:20px;min-height:80px;display:flex;align-items:center;justify-content:center">
-      <p style="color:var(--text-muted);font-size:13px">エリアを選択すると買い手候補数が表示されます</p>
-    </div>
-  </div>
-
-  <div style="background:var(--dark2);border:1px solid rgba(0,0,0,0.07);border-radius:14px;padding:24px;margin-bottom:24px">
-    <div style="font-size:14px;font-weight:700;margin-bottom:4px">全エリアの需要サマリー</div>
-    <div style="font-size:12px;color:var(--text-muted);margin-bottom:16px">今月TERRAに寄せられた稲毛区内の買い手需要（参考値）</div>
-    <div style="overflow-x:auto">
-      <table style="width:100%;border-collapse:collapse;font-size:13px">
-        <thead>
-          <tr style="border-bottom:2px solid rgba(0,0,0,0.08)">
-            <th style="text-align:left;padding:8px 12px;font-size:12px;color:var(--text-muted)">エリア</th>
-            <th style="text-align:center;padding:8px 12px;font-size:12px;color:var(--text-muted)">一戸建て</th>
-            <th style="text-align:center;padding:8px 12px;font-size:12px;color:var(--text-muted)">マンション・団地</th>
-            <th style="text-align:center;padding:8px 12px;font-size:12px;color:var(--text-muted)">土地</th>
-          </tr>
-        </thead>
-        <tbody id="demand-table-body"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <div style="background:rgba(192,82,43,0.05);border:1px solid rgba(192,82,43,0.18);border-radius:14px;padding:28px;text-align:center">
-    <div style="font-size:16px;font-weight:700;color:#1e1209;margin-bottom:8px">「うちの物件、需要ある？」を確認したい方へ</div>
-    <div style="font-size:13px;color:rgba(30,18,9,0.6);margin-bottom:20px;line-height:1.7">このデータはTERRAへの問い合わせをもとにした参考値です。<br>あなたの物件への具体的な需要は、TERRAの無料相談でお調べします。</div>
-    
-  </div>
-</div>
+  <p style="padding:24px 16px;color:var(--text-muted);font-size:13px;line-height:1.8">稲毛区の買い手候補数の表示は終了しました。実際の需要を示すデータがなく、参考値を表示していたためです。</p>
 </div>
 
 <div id="tab-fee" class="tab-content">
@@ -6637,6 +6552,7 @@ var INAGE_DEMAND = {
 };
 
 async function renderInageMatch() {
+  return; // 2026-11-30: 根拠のない参考値を出さない
   var el = document.getElementById('inage-demand-display');
   if (!el) return;
   var town = document.getElementById('im-town').value;
