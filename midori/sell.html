@@ -268,17 +268,17 @@
   }
   window.calcYield = calcYield;
 
-  var FALLBACK_DEMAND = {"おゆみ野": 8, "鎌取": 7, "あすみが丘": 4, "土気": 3, "誉田": 2};
+  // 需要人数は実数だけを表示する（以前は実数0でも固定値を出していた＝誇大表示。2026-11-29 廃止）
 
   function updateDemand() {
     var town = document.getElementById('town_name').value;
     if (!town) { document.getElementById('demand-box').style.display = 'none'; return; }
     var client = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
-    if (!client) { showDemand(town, FALLBACK_DEMAND[town] || 3); return; }
+    if (!client) { document.getElementById('demand-box').style.display = 'none'; return; }
     client.rpc('count_town_demand', { p_town: town }).then(function(res) {
       var c = (!res.error && typeof res.data === 'number') ? res.data : 0;
-      showDemand(town, Math.max(c, FALLBACK_DEMAND[town] || 3));
-    }).catch(function() { showDemand(town, FALLBACK_DEMAND[town] || 3); });
+      if (c > 0) { showDemand(town, c); } else { document.getElementById('demand-box').style.display = 'none'; }
+    }).catch(function() { document.getElementById('demand-box').style.display = 'none'; });
   }
   window.updateDemand = updateDemand;
 
