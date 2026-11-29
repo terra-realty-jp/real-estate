@@ -82,7 +82,7 @@ def serve():
     return srv
 
 
-async def shoot(pages, width, full):
+async def shoot(pages, width, full, at=None):
     from playwright.async_api import async_playwright
     srv = serve()
     base = f'http://127.0.0.1:{srv.server_address[1]}/real-estate/'
@@ -125,6 +125,11 @@ async def shoot(pages, width, full):
             page.on('pageerror', lambda e: errors.append(str(e)))
             await page.goto(base + path, wait_until='load', timeout=45000)
             await page.wait_for_timeout(2500)
+            if at and not full:
+                el = page.locator(at).first
+                if await el.count():
+                    await el.evaluate("e => e.scrollIntoView({block: 'center'})")
+                    await page.wait_for_timeout(300)
             name = re.sub(r'[^A-Za-z0-9_-]+', '_', path.replace('.html', '')).strip('_') or 'index'
             out = OUT / f'{name}_{width}.png'
             await page.screenshot(path=str(out), full_page=full)
@@ -140,8 +145,9 @@ def main():
     ap.add_argument('pages', nargs='+', help='リポジトリのルートからのパス（例: inage/map.html）')
     ap.add_argument('--width', type=int, default=390)
     ap.add_argument('--full', action='store_true', help='ページ全体を撮る')
+    ap.add_argument('--at', help='この CSS セレクタの要素が画面中央に来るようスクロールして撮る（例: .cta-block）')
     a = ap.parse_args()
-    for out, errors in asyncio.run(shoot(a.pages, a.width, a.full)):
+    for out, errors in asyncio.run(shoot(a.pages, a.width, a.full, a.at)):
         print(out)
         for e in errors[:3]:
             print('  JSエラー:', e[:200])
