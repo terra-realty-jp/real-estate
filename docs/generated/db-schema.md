@@ -1,31 +1,31 @@
 # DB の実際の構成（自動生成）
 
 > **このファイルは手で編集しない。** GitHub Actions（`db-schema-snapshot.yml`）が週1回、Supabase から取得して上書きする。
-> 取得日時: 2026-11-29T02:16:51.142521+00:00
+> 取得日時: 2026-11-30T02:44:02.645454+00:00
 > 設計意図は `docs/db-schema.md`、変更の経緯は `docs/decisions.md` を参照。食い違う場合は**このファイルが事実**。
 
-テーブル 17 / ポリシー 19 / 関数 8
+テーブル 17 / ポリシー 13 / 関数 8
 
 ## 概要（誰が何をできるか）
 
 | テーブル | RLS | anon の権限 | authenticated の権限 | ポリシー |
 |---|---|---|---|---|
-| `area_buyer_count` | ✅ | INSERT,SELECT | INSERT,SELECT | INSERT / SELECT |
+| `area_buyer_count` | ✅ | SELECT | SELECT | SELECT |
 | `card_usage_log` | ✅ | INSERT | INSERT | INSERT |
 | `inage_properties` | ✅ | SELECT | SELECT | SELECT |
 | `inv_history` | ✅ | — | — | ALL |
-| `investor_profiles` | ✅ | INSERT | INSERT | INSERT |
-| `notify_subscribers` | ✅ | INSERT | INSERT | INSERT |
+| `investor_profiles` | ✅ | — | — | — |
+| `notify_subscribers` | ✅ | — | — | — |
 | `planned_repairs` | ✅ | — | — | ALL |
 | `properties` | ✅ | — | — | ALL |
-| `property_listings` | ✅ | INSERT | INSERT | INSERT |
+| `property_listings` | ✅ | — | — | — |
 | `qa_answers` | ✅ | SELECT | SELECT | SELECT |
-| `qa_questions` | ✅ | INSERT,SELECT | INSERT,SELECT | SELECT / INSERT |
+| `qa_questions` | ✅ | SELECT | SELECT | SELECT |
 | `rents` | ✅ | — | — | ALL |
 | `repairs` | ✅ | — | — | ALL |
 | `satei_leads` | ✅ | — | — | ALL |
 | `tenants` | ✅ | — | — | ALL |
-| `tool_submissions` | ✅ | INSERT | INSERT | INSERT |
+| `tool_submissions` | ✅ | — | — | — |
 | `ward_properties` | ✅ | SELECT | SELECT | SELECT |
 
 ## 関数
@@ -58,7 +58,6 @@
 
 | 名前 | 操作 | 対象 | USING | WITH CHECK |
 |---|---|---|---|---|
-| buyer count insert limited | INSERT | anon, authenticated | `—` | `(((char_length(town_name) >= 1) AND (char_length(town_name) <= 50)) AND (char_length(COALESCE(property_type, ''::text)) <= 20) AND (char_length(COALESCE(session_id, ''::text)) <= 100))` |
 | count select | SELECT | public | `true` | `—` |
 
 ### `card_usage_log`
@@ -133,12 +132,6 @@
 | confirmed_at | timestamp with time zone |  |  |
 | confirm_sent_at | timestamp with time zone |  |  |
 
-**ポリシー**
-
-| 名前 | 操作 | 対象 | USING | WITH CHECK |
-|---|---|---|---|---|
-| investor insert limited | INSERT | anon, authenticated | `—` | `(((email IS NULL) OR ((char_length(email) <= 254) AND (email ~* '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'::text))) AND (COALESCE(array_length(town_interests, 1), 0) <= 30))` |
-
 **トリガー**: `investor_profiles_reset_optin`
 
 ### `notify_subscribers`
@@ -155,12 +148,6 @@
 | token | uuid | ✓ | gen_random_uuid() |
 | confirmed_at | timestamp with time zone |  |  |
 | confirm_sent_at | timestamp with time zone |  |  |
-
-**ポリシー**
-
-| 名前 | 操作 | 対象 | USING | WITH CHECK |
-|---|---|---|---|---|
-| subscriber insert limited | INSERT | anon, authenticated | `—` | `((char_length(email) <= 254) AND (email ~* '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'::text) AND (COALESCE(array_length(town_interests, 1), 0) <= 30))` |
 
 **トリガー**: `notify_subscribers_reset_optin`
 
@@ -222,12 +209,6 @@
 | status | text |  | 'pending'::text |
 | created_at | timestamp with time zone |  | now() |
 
-**ポリシー**
-
-| 名前 | 操作 | 対象 | USING | WITH CHECK |
-|---|---|---|---|---|
-| listing insert pending only | INSERT | anon, authenticated | `—` | `((status = 'pending'::text) AND ((char_length(COALESCE(town_name, ''::text)) >= 1) AND (char_length(COALESCE(town_name, ''::text)) <= 50)) AND (char_length(COALESCE(notes, ''::text)) <= 1000) AND (char_length(COALESCE(contact_email, ''::text)) <= 254) AND ((hope_price >= 1) AND (hope_price <= 1000000)))` |
-
 ### `qa_answers`
 
 | 列 | 型 | NOT NULL | 既定値 |
@@ -264,7 +245,6 @@
 | 名前 | 操作 | 対象 | USING | WITH CHECK |
 |---|---|---|---|---|
 | published select | SELECT | public | `(status = 'published'::text)` | `—` |
-| qa insert pending only | INSERT | anon, authenticated | `—` | `((status = 'pending'::text) AND (COALESCE(source, 'user'::text) = 'user'::text) AND (COALESCE(view_count, 0) = 0) AND ((char_length(title) >= 1) AND (char_length(title) <= 120)) AND ((char_length(body) >= 1) AND (char_length(body) <= 3000)) AND (char_length(COALESCE(category, ''::text)) <= 20) AND (char_length(COALESCE(town_name, ''::text)) <= 50) AND (char_length(COALESCE(session_id, ''::text)) <= 100))` |
 
 ### `rents`
 
@@ -368,12 +348,6 @@
 | payload | jsonb | ✓ | '{}'::jsonb |
 | session_id | text |  |  |
 | created_at | timestamp with time zone | ✓ | now() |
-
-**ポリシー**
-
-| 名前 | 操作 | 対象 | USING | WITH CHECK |
-|---|---|---|---|---|
-| submission insert limited | INSERT | anon, authenticated | `—` | `((tool = ANY (ARRAY['tool1_satei'::text, 'tool2_akiya'::text, 'tool3_matching'::text, 'tool5_toushi'::text])) AND (jsonb_typeof(payload) = 'object'::text) AND (pg_column_size(payload) <= 20000) AND (char_length(COALESCE(session_id, ''::text)) <= 100))` |
 
 ### `ward_properties`
 
