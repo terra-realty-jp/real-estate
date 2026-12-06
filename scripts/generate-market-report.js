@@ -100,7 +100,7 @@ function wardSection(ward, st) {
   const towns = st.topTowns.map(([n, c]) => `${n}（${c}件）`).join('、');
   return `
     <section class="ward">
-      <h2>${ward.name}の相場（直近1年・成約ベース）</h2>
+      <h2>${ward.name}の相場（直近1年・取引価格ベース）</h2>
       <table>
         <thead><tr><th>種別</th><th>㎡単価 中央値</th><th>取引件数</th><th>前年比</th></tr></thead>
         <tbody>${rows}
@@ -117,11 +117,11 @@ function buildReportHtml(ym, ymLabel, sections, latestLabel) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>千葉市の不動産相場レポート ${ymLabel}｜実際に売れた価格（国交省成約データ）</title>
-<meta name="description" content="${ymLabel}時点の千葉市6区（稲毛区・中央区・花見川区・若葉区・緑区・美浜区）の不動産相場。国土交通省の成約データに基づく㎡単価の中央値・取引件数・前年比を毎月自動更新。">
+<title>千葉市の不動産相場レポート ${ymLabel}｜実際に売れた価格（国交省の取引価格データ）</title>
+<meta name="description" content="${ymLabel}時点の千葉市6区（稲毛区・中央区・花見川区・若葉区・緑区・美浜区）の不動産相場。国土交通省の取引価格データに基づく㎡単価の中央値・取引件数・前年比を毎月自動更新。">
 <link rel="canonical" href="${BASE_URL}/reports/market/${ym}.html">
 <meta property="og:title" content="千葉市の不動産相場レポート ${ymLabel}">
-<meta property="og:description" content="国土交通省の成約データに基づく千葉市6区の最新相場。広告の売出価格ではなく「実際に売れた価格」です。">
+<meta property="og:description" content="国土交通省の取引価格データに基づく千葉市6区の最新相場。広告の売出価格ではなく「実際に売れた価格」です。">
 <meta property="og:image" content="${BASE_URL}/ogp.svg">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
@@ -154,8 +154,8 @@ function buildReportHtml(ym, ymLabel, sections, latestLabel) {
 <div class="wrap">
   <a class="back" href="./">← レポート一覧</a>
   <h1>千葉市の不動産相場レポート ${ymLabel}</h1>
-  <p class="sub">データ最終四半期: ${latestLabel}｜出典: 国土交通省 不動産情報ライブラリ（成約ベース）｜毎月自動更新</p>
-  <div class="note">このレポートの価格は、広告に出る「売出価格」ではなく<b>実際に売れた価格（成約価格）</b>の中央値です。売出価格は成約価格より高く出るのが一般的なため、売却・購入の検討にはこちらが現実的な目安になります。なお取引件数が少ない種別は、中央値・前年比が大きくぶれることがあります。</div>
+  <p class="sub">データ最終四半期: ${latestLabel}｜出典: 国土交通省 不動産情報ライブラリ（取引価格）｜毎月自動更新</p>
+  <div class="note">このレポートの価格は、広告に出る「売出価格」ではなく<b>実際に売れた価格（取引価格）</b>の中央値です。売出価格は実際の取引価格より高く出るのが一般的なため、売却・購入の検討にはこちらが現実的な目安になります。なお取引件数が少ない種別は、中央値・前年比が大きくぶれることがあります。</div>
 ${sections}
   <div class="foot">
     <p>より詳しく町ごとの価格を知りたい方は <a href="../../index.html">TERRA REALTY 不動産かんたんツール</a> をご利用ください。相場マップ・AI査定・売りやすさ診断すべて無料・登録不要です。</p>
@@ -175,7 +175,7 @@ function buildIndexHtml(entries) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>千葉市の不動産相場レポート一覧（毎月自動更新）｜TERRA REALTY</title>
-<meta name="description" content="国土交通省の成約データに基づく千葉市6区の月次不動産相場レポート。実際に売れた価格の中央値・取引件数・前年比を毎月公開しています。">
+<meta name="description" content="国土交通省の取引価格データに基づく千葉市6区の月次不動産相場レポート。実際に売れた価格の中央値・取引件数・前年比を毎月公開しています。">
 <link rel="canonical" href="${BASE_URL}/reports/market/">
 <style>
   body { font-family:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif; color:#333; line-height:1.7; max-width:760px; margin:0 auto; padding:24px 16px; }
@@ -194,7 +194,7 @@ function buildIndexHtml(entries) {
 </head>
 <body>
   <h1>千葉市の不動産相場レポート（毎月自動更新）</h1>
-  <p>国土交通省の成約データに基づく、千葉市6区の「実際に売れた価格」の月次レポートです。</p>
+  <p>国土交通省の取引価格データに基づく、千葉市6区の「実際に売れた価格」の月次レポートです。</p>
   <ul>
 ${list}
   </ul>
