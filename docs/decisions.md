@@ -1,0 +1,59 @@
+# 決定記録（Decision Log）
+
+> 「なぜこうなっているのか」を後から追えるように、運用・設計上の決定を日付つきで残す。
+> **いつ読むか**: 既存の仕組みを変える前／「これは意図的か？」と迷ったとき
+> **書き方**: 新しい決定は**一番上**に追加する。過去の決定を覆すときは、元の項目を消さずに「→ YYYY-MM-DD に変更」と追記する。
+
+| 項目 | 内容 |
+|---|---|
+| 日付 | 決めた日 |
+| 決定 | 何を決めたか（1行） |
+| 理由 | なぜそうしたか |
+| 影響 | 関係するファイル・テーブル・運用 |
+
+---
+
+## 2026-11-30 個人情報を受け取らない（入力窓口をすべて閉じる・問い合わせ窓口も置かない）
+- **決定**: メール通知・物件登録・投資家登録・Q&A 投稿・ツール入力の送信・AI査定の相談フォームとメール保存・アカウント登録を止める。notify/sell ページは「受付終了」だけの noindex ページにし、サイトマップとリンクから外す。プライバシーポリシーを実態（GA4・匿名の利用記録・端末内保存）に合わせて書き直し、問い合わせ窓口は置かない
+- **理由**: 運営者の決定（問い合わせは受け付けない／保有している個人情報はない）。個人情報を預からなければ、開示請求などの窓口を置く必要もない。旧ポリシーは「アクセス解析なし」「外部送信なし」と書いており、実態と違っていた
+- **残した入力**: 匿名の利用記録（card_usage_log）のみ
+- **影響**: 各区 `notify.html`・`sell.html`・`qa.html`、`tools/1`・`tools/3`、`supabase-client.js`（`sbSaveToolSubmission`・`sbInsertBuyerInterest`・`sbRenderAuthBar`・`sbShowAuthModal` を無効化）、`privacy.html`、`sitemap.xml`。DB 側は `scripts/stop-pii-inputs.sql`（本番反映後に実行）。Supabase の新規登録（Authentication の Allow new users to sign up）もオフにする。メール送信の定期実行（send-confirmations・match-notify・inage-email-notify）も止めた（手動実行のみ残す）。稲毛区の「買い手候補数」は根拠のない固定値だったため表示を終了
+
+## 2026-11-29 開発体制をガイドライン（記憶の外部化・グラウンディング・スキル化・検証ループ）に沿って整備
+- **決定**: CLAUDE.md を「地図」にし、内容を `docs/` に分割。DB の実構成を週1で自動書き出し。定型作業を `.claude/skills/` に、レビュー担当を `.claude/agents/` に定義。PR 時に自動チェックを実行
+- **理由**: 782行の単一ファイルでは必要な情報に辿り着きにくく、DB 定義も実態と乖離していた。スマホ運用ではチャットで毎回手順を説明するコストが大きい
+- **採用しなかったもの**: tmux による複数 AI の対話（PC 常駐が前提でスマホ運用に合わない。Claude のサブエージェントで代替）／組織のインセンティブ設計（1人運営のため対象外）
+- **影響**: `CLAUDE.md` / `docs/*` / `.claude/skills/*` / `.claude/agents/*` / `scripts/dev/check.js` / `.github/workflows/pr-check.yml` / `.github/workflows/db-schema-snapshot.yml`
+
+## 2026-11-29 「マージして」と指示されたときは Claude が dev→main をマージしてよい
+- **決定**: 運営者がチャットで明示的に指示した場合に限り、Claude が dev→main の PR を作成・マージする。指示がなければ PR 作成まで。無人実行では main に触れない
+- **理由**: スマホ運用で毎回 GitHub を開いてマージするのは手間。最終判断（指示）は人間が持つので Human-in-the-Loop は保たれる
+- **影響**: `docs/dev-workflow.md`（実装ルール）、`docs/architecture.md`（ブランチ運用）
+
+## 2026-11-29 Google Apps Script を廃止し、ツールの入力は Supabase `tool_submissions` に保存
+- **決定**: ツール1・2・3・5の送信先を GAS（スプレッドシート）から `tool_submissions` に変更。GAS とスプレッドシートは削除済み
+- **理由**: GAS はスマホから保守できず、公開 URL に誰でも書き込めた。データの置き場所を Supabase に一本化
+- **影響**: `supabase-client.js`（`sbSaveToolSubmission`）、`scripts/create-tool-submissions.sql`（実行済み）
+
+## 2026-11-29 夜間の自動改善は当面停止
+- **決定**: ローカル cron 削除後のクラウド移行は保留。再開するときは `docs/nightly-automation.md` と `docs/dev-workflow.md` の実装ループを使う
+- **理由**: 運営者判断（まず手動の開発体制を固める）
+- **影響**: なし（再開時は Claude の予定タスクとして作成する）
+
+## 2026-11-29 見た目確認用の `scripts/dev/preview.py` は「標準ライブラリのみ」ルールの例外
+- **決定**: 開発専用ツールに限り Playwright を使ってよい。GitHub Actions からは使わない
+- **理由**: GitHub Pages は main しか公開しないため、本番前の見た目をスマホで確認する手段が他にない
+
+## 2026-11-28 公開前セキュリティ修正
+- **決定**: 通知登録者・投資家の表は anon から読めないようにし、件数は RPC（`count_active_subscribers` / `count_town_demand`）で返す。登録はダブルオプトイン（確認メール）＋ワンクリック配信停止。Q&A 投稿は `pending` のみ受付。投稿・登録は文字数・形式を RLS で制限
+- **理由**: 登録者のメールアドレスが誰でも読める状態だった（実害なし・登録0件）。Q&A は直接公開＋XSS が可能だった
+- **影響**: `scripts/security-fix-2026-11.sql`（実行済み）、`subscription.html`、`scripts/send-confirmations.js`、PR #11
+
+## 2026-11-28 ローカル crontab を削除し、バッチは GitHub Actions のみに
+- **決定**: PC 常駐の処理をなくす。データ生成系ワークフローは bot が main に直接 push する（人間・Claude の main 直コミット禁止の例外）
+- **理由**: 環境依存をなくし、どこからでも同じ状態で開発できるようにする
+- **影響**: `docs/architecture.md`、`docs/dev-workflow.md`（セッション開始時に main を dev に取り込む手順）
+
+## 2026-06-03 GitHub Organization `terra-realty-jp` へ移行
+- **決定**: 公開 URL から個人名を除き、TERRA REALTY に統一
+- **影響**: 公開 URL は `https://terra-realty-jp.github.io/real-estate/`

@@ -1,0 +1,39 @@
+name: 新着物件→投資家マッチング通知
+
+on:
+  # 2026-11-30 停止: メール通知の受付を終了したため、定期実行しない（手動実行のみ残す）
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'ドライラン（メール送信しない）'
+        type: boolean
+        default: false
+
+jobs:
+  match-and-notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install dependencies
+        run: npm install @supabase/supabase-js ws
+
+      - name: Run matching & notify
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+        run: node scripts/match-notify.js
+
+  # 失敗したら必ずメールで知らせる（静かに壊れるのを防ぐ）
+  notify-failure:
+    needs: [match-and-notify]
+    if: failure()
+    uses: ./.github/workflows/notify-failure.yml
+    secrets: inherit

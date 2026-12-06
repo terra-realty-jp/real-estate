@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>エリア別 不動産情報プラットフォーム | TERRA REALTY</title>
+  <meta name="description" content="千葉市稲毛区から始まる、エリア特化型の不動産情報プラットフォーム。相場マップ・AI査定・空き家診断・投資分析など、あなたのエリアの不動産情報をまとめて確認できます。TERRA REALTY提供。">
+  <link rel="canonical" href="https://terra-realty-jp.github.io/real-estate/">
+  <meta property="og:title" content="エリア別 不動産情報プラットフォーム | TERRA REALTY">
+  <meta property="og:description" content="千葉市稲毛区の相場マップ・AI査定・空き家診断・投資分析を無料で。エリアを選んで、その地域の不動産情報を一つの場所で確認できます。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://terra-realty-jp.github.io/real-estate/">
+  <meta property="og:image" content="https://terra-realty-jp.github.io/real-estate/ogp.svg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://terra-realty-jp.github.io/real-estate/ogp.svg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "TERRA REALTY 不動産情報プラットフォーム",
+    "url": "https://terra-realty-jp.github.io/real-estate/",
+    "description": "千葉市稲毛区から始まるエリア特化型の不動産情報プラットフォーム。相場マップ・AI査定・空き家診断・投資分析・相続税試算を無料で提供。",
+    "provider": {"@type": "RealEstateAgent", "name": "TERRA REALTY"},
+    "hasPart": [
+      {"@type": "WebApplication", "name": "稲毛区 相場ヒートマップ", "url": "https://terra-realty-jp.github.io/real-estate/inage/map.html", "applicationCategory": "BusinessApplication", "description": "千葉市稲毛区の町丁目別㎡単価を地図で比較。国土交通省取引事例データを毎月更新。"},
+      {"@type": "WebApplication", "name": "AI物件査定", "url": "https://terra-realty-jp.github.io/real-estate/tools/1-ai-satei.html", "applicationCategory": "BusinessApplication", "description": "マンション・一戸建て・土地の売却価格を無料AI算出。"},
+      {"@type": "WebApplication", "name": "空き家活用診断", "url": "https://terra-realty-jp.github.io/real-estate/tools/2-akiya-hunter.html", "applicationCategory": "BusinessApplication", "description": "相続した空き家・実家の売る・貸す・解体・放置を5年収支で比較。"},
+      {"@type": "WebApplication", "name": "不動産投資シミュレーター", "url": "https://terra-realty-jp.github.io/real-estate/tools/5-toushi-bunseki.html", "applicationCategory": "FinanceApplication", "description": "利回り・CF・ストレステストを無料計算。"},
+      {"@type": "WebApplication", "name": "相続税・譲渡所得税試算", "url": "https://terra-realty-jp.github.io/real-estate/tools/6-sozoku-zei.html", "applicationCategory": "FinanceApplication", "description": "相続税・売却時の税金を無料概算。空き家3000万円控除の節税効果も試算。"}
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "稲毛区の相場はどこで調べられますか？", "acceptedAnswer": {"@type": "Answer", "text": "「稲毛区」を選択すると相場ヒートマップが開きます。長沼町・天台・穴川・小仲台など14エリアの㎡単価を国土交通省の取引事例データから毎月更新しています。大手ポータルには掲載されていない町丁目別のデータを無料で確認できます。"}},
+      {"@type": "Question", "name": "稲毛区以外の区も対応していますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。千葉市6区（稲毛区・中央区・花見川区・若葉区・緑区・美浜区）すべてで相場ヒートマップを公開中です。各区のカードをクリックすると、その区の町丁目別㎡単価マップが開きます。国土交通省の取引事例データ（計2,000件以上）をもとに毎月更新しています。"}},
+      {"@type": "Question", "name": "登録・費用はかかりますか？", "acceptedAnswer": {"@type": "Answer", "text": "すべてのツール・情報は完全無料・登録不要でご利用いただけます。連絡先の入力も任意です。"}}
+    ]
+  }
+  </script>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#c0522b">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.106.2" integrity="sha384-4Cjkyy4cE1EgIS0C+Y3xzGmJ2noQFRRU91yKAW8IxtPfVtbQXPMqadSc3sYnjwou" crossorigin="anonymous" onerror="window._noSupabase=true"></script>
+  <script src="supabase-client.js"></script>
+  <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('/real-estate/sw.js').catch(function(){});}</script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --gold: #c0522b;
+      --gold-dark: #a84122;
+      --bg: #f8f5f2;
+      --white: #ffffff;
+      --text: #1e1209;
+      --text-muted: #6b6058;
+      --border: #e5e1db;
+    }
+    body { font-family: 'Noto Sans JP', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* ── Header ── */
+    .header {
+      background: #fff; border-bottom: 1px solid rgba(192,82,43,0.12);
+      box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+      padding: 14px 40px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .logo { font-size: 18px; font-weight: 900; color: var(--gold); letter-spacing: 0.5px; }
+    .logo-sub { font-size: 11px; color: var(--text-muted); font-weight: 400; margin-left: 8px; }
+    .header-cta { display: inline-flex; align-items: center; gap: 6px; background: var(--gold); color: #fff; font-size: 12px; font-weight: 700; padding: 8px 16px; border-radius: 8px; text-decoration: none; transition: background 0.2s; }
+    .header-cta:hover { background: var(--gold-dark); }
+    @media(max-width:600px){ .header { padding: 12px 16px; } .logo-sub { display:none; } }
+
+    /* ── Welcome back ── */
+    .welcome-back { display:none; background: linear-gradient(135deg,#7c2d12,#c0522b); color:#fff; padding:14px 40px; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+    .welcome-back.visible { display:flex; }
+    .wb-link { display:inline-flex; align-items:center; gap:6px; background:#fff7f3; color:#7c2d12; font-size:13px; font-weight:900; padding:8px 18px; border-radius:8px; text-decoration:none; white-space:nowrap; }
+    @media(max-width:600px){ .welcome-back { padding:12px 16px; } }
+
+    /* ── Hero ── */
+    .hero {
+      background: linear-gradient(160deg, #fff 0%, #fff7f3 55%, #fde8d8 100%);
+      border-bottom: 1px solid rgba(192,82,43,0.1);
+      padding: 64px 40px 48px; text-align: center;
+    }
+    .hero-badge { display:inline-block; background:rgba(192,82,43,0.08); border:1px solid rgba(192,82,43,0.25); color:#7c2d12; padding:5px 16px; border-radius:100px; font-size:11px; font-weight:700; letter-spacing:1.5px; margin-bottom:18px; }
+    .hero-title { font-size: clamp(24px, 4.5vw, 40px); font-weight: 900; line-height: 1.25; margin-bottom: 14px; color: var(--text); }
+    .hero-title em { color: var(--gold); font-style: normal; }
+    .hero-desc { font-size: 14px; color: var(--text-muted); max-width: 480px; margin: 0 auto; line-height: 1.8; }
+    @media(max-width:600px){ .hero { padding: 44px 20px 32px; } }
+
+    /* ── Area Section ── */
+    .area-section { padding: 56px 40px; max-width: 960px; margin: 0 auto; }
+    .section-label { font-size: 11px; font-weight: 700; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+    .section-title { font-size: clamp(18px, 3vw, 26px); font-weight: 900; color: var(--text); margin-bottom: 32px; }
+    @media(max-width:600px){ .area-section { padding: 36px 16px; } }
+
+    /* ── Ward Grid ── */
+    .ward-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 14px; }
+    @media(max-width:700px){ .ward-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
+    @media(max-width:400px){ .ward-grid { grid-template-columns: 1fr; } }
+
+    /* Active ward card */
+    .ward-card-active {
+      display: block; text-decoration: none;
+      background: #fff; border: 2px solid rgba(192,82,43,0.5); border-radius: 16px;
+      padding: 22px 18px; transition: all 0.2s;
+      box-shadow: 0 2px 10px rgba(192,82,43,0.08);
+      grid-column: 1 / -1; /* full width - featured */
+    }
+    .ward-card-active:hover { border-color: var(--gold); box-shadow: 0 6px 24px rgba(192,82,43,0.18); transform: translateY(-2px); }
+    .ward-active-inner { display: flex; align-items: flex-start; gap: 24px; flex-wrap: wrap; }
+    .ward-active-left { flex: 1; min-width: 200px; }
+    .ward-tag-active { display: inline-block; background: var(--gold); color: #fff; font-size: 10px; font-weight: 700; letter-spacing: 1px; padding: 3px 10px; border-radius: 100px; margin-bottom: 10px; }
+    .ward-name-active { font-size: 28px; font-weight: 900; color: var(--text); margin-bottom: 6px; }
+    .ward-name-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
+    .ward-stats { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+    .ward-stat { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 5px; }
+    .ward-stat strong { color: var(--gold); font-size: 13px; }
+    .ward-cta { display: inline-flex; align-items: center; gap: 6px; background: var(--gold); color: #fff; font-size: 14px; font-weight: 900; padding: 12px 24px; border-radius: 10px; text-decoration: none; transition: background 0.2s; }
+    .ward-cta:hover { background: var(--gold-dark); }
+    .ward-active-right { flex: 1; min-width: 180px; }
+    .ward-features { display: flex; flex-direction: column; gap: 10px; }
+    .ward-feature { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; background: rgba(192,82,43,0.04); border: 1px solid rgba(192,82,43,0.12); border-radius: 10px; }
+    .ward-feature-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+    .ward-feature-text { font-size: 12px; color: var(--text); line-height: 1.5; }
+    .ward-feature-text strong { color: var(--gold); }
+
+    /* Coming soon ward cards */
+    .ward-card-soon {
+      background: rgba(0,0,0,0.03); border: 1.5px solid rgba(0,0,0,0.08); border-radius: 14px;
+      padding: 18px 16px; display: flex; flex-direction: column; gap: 6px;
+      text-decoration: none; transition: background 0.18s, border-color 0.18s;
+    }
+    a.ward-card-soon:hover { background: rgba(192,82,43,0.05); border-color: rgba(192,82,43,0.25); }
+    .ward-soon-name { font-size: 16px; font-weight: 700; color: rgba(30,18,9,0.5); }
+    a.ward-card-soon:hover .ward-soon-name { color: var(--gold); }
+    .ward-soon-badge { display: inline-block; font-size: 10px; font-weight: 700; color: rgba(30,18,9,0.4); background: rgba(0,0,0,0.06); border-radius: 100px; padding: 2px 8px; width: fit-content; }
+    .ward-soon-desc { font-size: 11px; color: rgba(30,18,9,0.35); line-height: 1.5; }
+    /* 6区共通の対等カード */
+    .ward-card { display: flex; flex-direction: column; gap: 8px; background: #fff; border: 2px solid rgba(192,82,43,0.18); border-radius: 14px; padding: 18px 16px; text-decoration: none; color: var(--text); transition: all 0.2s; box-shadow: 0 2px 8px rgba(192,82,43,0.05); }
+    .ward-card:hover { border-color: var(--gold); box-shadow: 0 6px 20px rgba(192,82,43,0.16); transform: translateY(-2px); }
+    .ward-card-badge { display: inline-block; width: fit-content; background: var(--gold); color: #fff; font-size: 10px; font-weight: 700; letter-spacing: 1px; padding: 3px 10px; border-radius: 100px; }
+    .ward-card-name { font-size: 18px; font-weight: 900; }
+    .ward-card-areas { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+    .ward-card-stat { font-size: 11px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 2px; }
+    .ward-card-stat strong { color: var(--gold); font-size: 12px; }
+    .ward-card-cta { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--gold); }
+
+    /* City separator */
+    .city-label { font-size: 12px; font-weight: 700; color: var(--text-muted); margin: 28px 0 12px; padding: 6px 14px; background: rgba(0,0,0,0.04); border-radius: 8px; display: inline-block; }
+
+    /* ── Tools Section ── */
+    .tools-section { background: #fff; border-top: 1px solid var(--border); padding: 56px 40px; }
+    .tools-inner { max-width: 960px; margin: 0 auto; }
+    .tools-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 24px; }
+    @media(max-width:600px){ .tools-grid { grid-template-columns: 1fr; } .tools-section { padding: 36px 16px; } }
+
+    .tool-card {
+      display: flex; align-items: flex-start; gap: 14px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px 16px; text-decoration: none; color: var(--text);
+      transition: all 0.2s;
+    }
+    .tool-card:hover { border-color: var(--gold); background: #fff; box-shadow: 0 4px 14px rgba(192,82,43,0.1); }
+    .tool-icon { font-size: 28px; flex-shrink: 0; margin-top: 2px; }
+    .tool-body {}
+    .tool-name { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .tool-desc { font-size: 12px; color: var(--text-muted); line-height: 1.6; margin-bottom: 8px; }
+    .tool-link-label { font-size: 12px; font-weight: 700; color: var(--gold); }
+
+    /* ── CTA ── */
+    .cta-section { background: linear-gradient(135deg, #7c2d12 0%, #c0522b 100%); padding: 56px 40px; text-align: center; color: #fff; }
+    .cta-title { font-size: clamp(20px, 3.5vw, 30px); font-weight: 900; margin-bottom: 12px; line-height: 1.3; }
+    .cta-desc { font-size: 14px; opacity: 0.85; max-width: 420px; margin: 0 auto 28px; line-height: 1.8; }
+    .cta-btn { display: inline-flex; align-items: center; gap: 8px; background: #fff7f3; color: #7c2d12; font-size: 15px; font-weight: 900; padding: 14px 32px; border-radius: 10px; text-decoration: none; box-shadow: 0 4px 16px rgba(0,0,0,0.2); transition: all 0.2s; }
+    .cta-btn:hover { background: #fff; transform: translateY(-1px); }
+    .cta-note { font-size: 11px; opacity: 0.6; margin-top: 12px; }
+    @media(max-width:600px){ .cta-section { padding: 40px 20px; } }
+
+    /* ── FAQ ── */
+    .faq-section { padding: 48px 40px; max-width: 760px; margin: 0 auto; }
+    .faq-item { border-bottom: 1px solid var(--border); }
+    .faq-q { width:100%; background:none; border:none; text-align:left; cursor:pointer; padding:16px 0; display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:14px; font-weight:700; color:var(--text); font-family:inherit; line-height:1.5; }
+    .faq-q:hover { color: var(--gold); }
+    .faq-chevron { font-size:16px; color:var(--text-muted); transition:transform 0.25s; flex-shrink:0; }
+    .faq-chevron.open { transform:rotate(180deg); }
+    .faq-a { display:none; font-size:13px; color:var(--text-muted); line-height:1.9; padding-bottom:14px; }
+    .faq-a.open { display:block; }
+    @media(max-width:600px){ .faq-section { padding:36px 16px; } }
+
+    /* ── Footer ── */
+    footer { background: #fff; border-top: 1px solid var(--border); padding: 28px 40px; text-align: center; color: var(--text-muted); font-size: 12px; }
+    footer a { color: var(--text-muted); text-decoration: underline; }
+    footer a:hover { color: var(--gold); }
+    @media(max-width:600px){ footer { padding: 20px 16px; } }
+  </style>
+  <!-- Google Analytics GA4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PRTFHJSJY3"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag("js", new Date());
+    gtag("config", "G-PRTFHJSJY3");
+  </script>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div>
+      <span class="logo">TERRA REALTY</span>
+      <span class="logo-sub">不動産情報プラットフォーム</span>
+    </div>
+  </header>
+
+  <!-- Welcome-back banner -->
+  <div class="welcome-back" id="welcome-back-banner">
+    <div style="font-size:14px;font-weight:700">おかえりなさい！保存済みのデータがあります。<br><small style="font-weight:400;opacity:0.8;font-size:12px">前回の続きからすぐに確認できます</small></div>
+    <a class="wb-link" id="wb-link" href="#">続きを確認する →</a>
+  </div>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-badge">登録不要・完全無料</div>
+    <h1 class="hero-title">あなたのエリアの<br>不動産情報を、<em>自分で調べる</em></h1>
+    <p class="hero-desc">エリアを選ぶと、その地域の相場マップ・取引事例・診断ツールが使えます。<br>大手ポータルにない「地域固有の情報」を提供します。</p>
+  </section>
+
+  <!-- Area Selector -->
+  <div class="area-section">
+    <div class="section-label">エリアを選ぶ</div>
+    <h2 class="section-title">どのエリアの情報を調べますか？</h2>
+
+    <!-- 千葉市 -->
+    <div class="city-label">🏙 千葉市</div>
+
+    <div class="ward-grid">
+
+      <!-- 千葉市6区 — すべて相場ヒートマップ公開中（対等カード）。クリックで各区のヒートマップへ -->
+      <a href="inage/map.html" class="ward-card">
+        <div class="ward-card-badge">データ公開中</div>
+        <div class="ward-card-name">稲毛区</div>
+        <div class="ward-card-areas">長沼町・天台・穴川・小仲台・作草部ほか14エリア</div>
+        <div class="ward-card-stat"><span>🗺 相場ヒートマップ</span><span>📊 取引<strong>216件</strong></span></div>
+        <div class="ward-card-cta">相場マップを見る →</div>
+      </a>
+      <a href="chuo/map.html" class="ward-card">
+        <div class="ward-card-badge">データ公開中</div>
+        <div class="ward-card-name">中央区</div>
+        <div class="ward-card-areas">千葉中央・蘇我・本町・都町ほか</div>
+        <div class="ward-card-stat"><span>🗺 相場ヒートマップ</span><span>📊 取引<strong>309件</strong></span></div>
+        <div class="ward-card-cta">相場マップを見る →</div>
+      </a>
+      <a href="mihama/map.html" class="ward-card">
+        <div class="ward-card-badge">データ公開中</div>
+        <div class="ward-card-name">美浜区</div>
+        <div class="ward-card-areas">検見川浜・幕張・磯辺・高洲ほか</div>
+        <div class="ward-card-stat"><span>🗺 相場ヒートマップ</span><span>📊 取引<strong>480件</strong></span></div>
+        <div class="ward-card-cta">相場マップを見る →</div>
+      </a>
+      <a href="midori/map.html" class="ward-card">
+        <div class="ward-card-badge">データ公開中</div>
+        <div class="ward-card-name">緑区</div>
+        <div class="ward-card-areas">おゆみ野・あすみが丘・土気・鎌取ほか</div>
+        <div class="ward-card-stat"><span>🗺 相場ヒートマップ</span><span>📊 取引<strong>465件</strong></span></div>
+        <div class="ward-card-cta">相場マップを見る →</div>
+      </a>
+      <a href="hanami/map.html" class="ward-card">
+        <div class="ward-card-badge">データ公開中</div>
+        <div class="ward-card-name">花見川区</div>
+        <div class="ward-card-areas">幕張本郷・八千代台・検見川ほか</div>
+        <div class="ward-card-stat"><span>🗺 相場ヒートマップ</span><span>📊 取引<strong>410件</strong></span></div>
+        <div class="ward-card-cta">相場マップを見る →</div>
+      </a>
+      <a href="wakaba/map.html" class="ward-card">
+        <div class="ward-card-badge">データ公開中</div>
+        <div class="ward-card-name">若葉区</div>
+        <div class="ward-card-areas">千城台・都賀・みつわ台・桜木ほか</div>
+        <div class="ward-card-stat"><span>🗺 相場ヒートマップ</span><span>📊 取引<strong>414件</strong></span></div>
+        <div class="ward-card-cta">相場マップを見る →</div>
+      </a>
+
+    </div>
+
+    <a href="qa.html" style="display:block;max-width:760px;margin:18px auto 0;background:linear-gradient(135deg,#eef6ff,#ffffff);border:2px solid rgba(29,78,216,0.4);border-radius:14px;padding:18px 20px;text-decoration:none;color:#1a1917;box-shadow:0 2px 10px rgba(29,78,216,0.08)">
+      <div style="font-size:11px;font-weight:700;color:#1d4ed8;letter-spacing:1px;margin-bottom:4px">💬 千葉市6区 みんなのQ&A</div>
+      <div style="font-size:17px;font-weight:900;margin-bottom:4px">不動産の疑問を匿名・無料で質問する</div>
+      <div style="font-size:12px;color:#6b6058;line-height:1.7">売却・相続・賃貸・購入・投資——千葉市の不動産の「これってどうなの？」を投稿。地元に詳しいTERRA REALTYが回答します →</div>
+    </a>
+    <a href="reports/market/" style="display:block;max-width:760px;margin:18px auto 0;background:linear-gradient(135deg,#fff7ed,#ffffff);border:2px solid rgba(192,82,43,0.45);border-radius:14px;padding:18px 20px;text-decoration:none;color:#1a1917;box-shadow:0 2px 10px rgba(192,82,43,0.08)">
+      <div style="font-size:11px;font-weight:700;color:#c0522b;letter-spacing:1px;margin-bottom:4px">📊 毎月自動更新</div>
+      <div style="font-size:17px;font-weight:900;margin-bottom:4px">千葉市の不動産相場レポート（月次）</div>
+      <div style="font-size:12px;color:#6b6058;line-height:1.7">国土交通省の成約データから、6区の「実際に売れた価格」の中央値・取引件数・前年比を毎月集計。広告の売出価格との違いがひと目でわかります →</div>
+    </a>
+
+    <!-- 他の市 -->
+    <div class="city-label" style="margin-top:24px">🏙 その他の市（準備中）</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+      <div class="ward-card-soon" style="flex:1;min-width:140px"><div class="ward-soon-name">船橋市</div><div class="ward-soon-badge">準備中</div></div>
+      <div class="ward-card-soon" style="flex:1;min-width:140px"><div class="ward-soon-name">習志野市</div><div class="ward-soon-badge">準備中</div></div>
+      <div class="ward-card-soon" style="flex:1;min-width:140px"><div class="ward-soon-name">千葉市（全域）</div><div class="ward-soon-badge">準備中</div></div>
+    </div>
+
+  </div>
+
+  <!-- Universal Tools -->
+  <section class="tools-section">
+    <div class="tools-inner">
+      <div class="section-label">エリアを問わず使えるツール</div>
+      <h2 class="section-title" style="margin-bottom:8px">無料の不動産計算ツール</h2>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:0;line-height:1.7">相場を確認したあと、これらのツールで具体的な数字を計算できます。登録不要。</p>
+      <div class="tools-grid">
+        <a href="tools/1-ai-satei.html" class="tool-card">
+          <div class="tool-icon">🏠</div>
+          <div class="tool-body">
+            <div class="tool-name">AI物件査定</div>
+            <div class="tool-desc">エリア・面積・築年数を入力して売却価格の目安を確認。仲介手数料・手取り額も計算できます。</div>
+            <div class="tool-link-label">使ってみる →</div>
+          </div>
+        </a>
+        <a href="tools/2-akiya-hunter.html" class="tool-card">
+          <div class="tool-icon">🏚</div>
+          <div class="tool-body">
+            <div class="tool-name">空き家・実家の活用診断</div>
+            <div class="tool-desc">相続した空き家を「売る・貸す・放置」で5年収支を比較。稲毛団地専用の診断も収録。</div>
+            <div class="tool-link-label">診断してみる →</div>
+          </div>
+        </a>
+        <a href="tools/5-toushi-bunseki.html" class="tool-card">
+          <div class="tool-icon">📊</div>
+          <div class="tool-body">
+            <div class="tool-name">不動産投資シミュレーター</div>
+            <div class="tool-desc">利回り・毎月CF・ローン返済・感度分析を無料計算。投資判断に必要な数字をすべて確認。</div>
+            <div class="tool-link-label">計算してみる →</div>
+          </div>
+        </a>
+        <a href="tools/6-sozoku-zei.html" class="tool-card">
+          <div class="tool-icon">📋</div>
+          <div class="tool-body">
+            <div class="tool-name">相続税・売却税の試算</div>
+            <div class="tool-desc">相続税の概算と、売却時の譲渡所得税を無料で試算。空き家3,000万円特例の節税効果も確認。</div>
+            <div class="tool-link-label">試算してみる →</div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- FAQ -->
+  <div class="faq-section">
+    <div class="section-label">よくある質問</div>
+    <div id="faq-list"></div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2026 TERRA REALTY &nbsp;|&nbsp; <a href="privacy.html">プライバシーポリシー</a> &nbsp;|&nbsp; <a href="tools/4-kanri-saas.html">賃貸物件管理ツール</a></p>
+    <p style="margin-top:8px">入力データはお使いのブラウザにのみ保存されます。外部サーバーへの送信はありません。</p>
+  </footer>
+
+  <script>
+    /* ── FAQ ── */
+    var FAQS = [
+      { q: '稲毛区の相場はどこで調べられますか？', a: '「稲毛区」のカードをクリックすると相場ヒートマップが開きます。長沼町・天台・穴川・小仲台など14エリアの㎡単価を国土交通省の取引事例データから毎月更新しています。' },
+      { q: '稲毛区以外の区も対応していますか？', a: 'はい。千葉市6区（稲毛区・中央区・花見川区・若葉区・緑区・美浜区）すべてで相場ヒートマップを公開中です。各区のカードをクリックすると、その区の町丁目別㎡単価マップが開きます。国土交通省の取引事例データ（計2,000件以上）をもとに毎月更新しています。' },
+      { q: 'ツールの使用に登録や費用はかかりますか？', a: 'すべてのツール・情報は完全無料・登録不要でご利用いただけます。連絡先の入力も任意です。' },
+      { q: 'AI査定の精度はどのくらいですか？', a: 'エリア・物件種別・面積・築年数・駅距離などをもとにした統計的な概算です。「相場感をつかむ目安」としてご利用ください。正確な査定にはTERRA REALTYへの無料相談をおすすめしています。' },
+    ];
+    function buildFAQ() {
+      var el = document.getElementById('faq-list');
+      if (!el) return;
+      el.innerHTML = FAQS.map(function(f, i) {
+        return '<div class="faq-item">' +
+          '<button class="faq-q" onclick="toggleFAQ(' + i + ',this)">' + f.q +
+          '<span class="faq-chevron" id="faq-chev-' + i + '">▼</span></button>' +
+          '<div class="faq-a" id="faq-a-' + i + '">' + f.a + '</div></div>';
+      }).join('');
+    }
+    function toggleFAQ(i, btn) {
+      var a = document.getElementById('faq-a-' + i);
+      var chev = document.getElementById('faq-chev-' + i);
+      var open = a.classList.contains('open');
+      a.classList.toggle('open', !open);
+      chev.classList.toggle('open', !open);
+    }
+
+    /* ── Welcome-back banner ── */
+    function checkWelcomeBack() {
+      try {
+        var tools = [
+          { key: 'satei_leads', href: 'tools/1-ai-satei.html', label: 'AI査定' },
+          { key: 'akiya_deals', href: 'tools/2-akiya-hunter.html', label: '空き家診断' },
+          { key: 'toushi_history', href: 'tools/5-toushi-bunseki.html', label: '投資シミュ' },
+        ];
+        for (var i = 0; i < tools.length; i++) {
+          var data = JSON.parse(localStorage.getItem(tools[i].key) || '[]');
+          if (data.length > 0) {
+            var banner = document.getElementById('welcome-back-banner');
+            var link = document.getElementById('wb-link');
+            if (banner && link) {
+              banner.classList.add('visible');
+              link.href = tools[i].href;
+              link.textContent = tools[i].label + 'の続きを確認する →';
+            }
+            break;
+          }
+        }
+      } catch(e) {}
+    }
+
+    /* ── Init ── */
+    document.addEventListener('DOMContentLoaded', function() {
+      buildFAQ();
+      checkWelcomeBack();
+    });
+  </script>
+</body>
+</html>
