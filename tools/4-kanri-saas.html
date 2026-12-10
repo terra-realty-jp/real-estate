@@ -763,7 +763,7 @@
         <div>
           <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px">強制退去執行（裁判所の許可後）</div>
           <div style="font-size:11px;color:var(--text-muted);line-height:1.7">裁判所の判決・仮処分後に執行官による強制執行。費用：20〜50万円。<strong>最初の督促から退去完了まで平均6〜12ヶ月</strong>かかるため、早期対処が損失を最小化します。</div>
-          <div style="font-size:11px;margin-top:6px;padding:6px 10px;background:rgba(192,82,43,0.06);border:1px solid rgba(192,82,43,0.2);border-radius:6px;color:var(--gold)">💬 TERRA REALTYでは、滞納対応の相談・弁護士紹介も承っています。</div>
+          <div style="font-size:11px;margin-top:6px;padding:6px 10px;background:rgba(192,82,43,0.06);border:1px solid rgba(192,82,43,0.2);border-radius:6px;color:var(--gold)"></div>
         </div>
       </div>
     </div>
@@ -5449,10 +5449,10 @@ function renderDashboard() {
   const ctaMailBtn = document.getElementById('consult-mail-btn');
   if(ctaCard && ctaReason && properties.length > 0) {
     const issues = [];
-    if(vacantUnits > 0) issues.push(`現在${vacantUnits}戸の空室があります。空室対策や家賃設定の見直しについてご相談ください。`);
-    if(unpaidTenants.length > 0) issues.push(`今月${unpaidTenants.length}名の未入金テナントがいます。家賃督促や契約管理のご相談をお受けします。`);
-    if(expiringTenants.length > 0) issues.push(`90日以内に${expiringTenants.length}件の契約更新があります。更新交渉や条件変更をサポートします。`);
-    if(repairs.filter(r=>r.priority==='urgent'&&r.status!=='done').length > 0) issues.push(`緊急修繕が未対応です。工事業者の手配や費用相場についてお気軽にご相談ください。`);
+    if(vacantUnits > 0) issues.push(`現在${vacantUnits}戸の空室があります。空室の理由（家賃・設備・募集方法）を見直しましょう。`);
+    if(unpaidTenants.length > 0) issues.push(`今月${unpaidTenants.length}名の未入金テナントがいます。入金状況を確認し、早めに連絡しましょう。`);
+    if(expiringTenants.length > 0) issues.push(`90日以内に${expiringTenants.length}件の契約更新があります。更新の条件を早めに確認しましょう。`);
+    if(repairs.filter(r=>r.priority==='urgent'&&r.status!=='done').length > 0) issues.push(`緊急修繕が未対応です。早めに業者へ見積もりを依頼しましょう。`);
     if(issues.length > 0) {
       ctaReason.innerHTML = issues.map(s=>`<div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:6px"><span style="color:var(--gold);flex-shrink:0">・</span><span>${s}</span></div>`).join('');
       const subj = encodeURIComponent('賃貸物件管理のご相談');
@@ -7583,7 +7583,7 @@ function renderPlannedRepairs() {
         + '<div style="font-size:20px;font-weight:900">' + rows.length + '件</div></div>'
     + '</div>';
     listHTML += '<p style="font-size:11px;color:var(--text-muted);margin-top:12px;line-height:1.8">'
-      + '&#8251; 月次積立額は現在から計画年末まで均等積立した場合の試算です。修繕業者への見積取得・TERRA REALTYへの相談で精度を上げることをお勧めします。</p>';
+      + '&#8251; 月次積立額は現在から計画年末まで均等積立した場合の試算です。</p>';
   }
   el.innerHTML = formHTML + listHTML + '</div>';
 }
@@ -15651,7 +15651,7 @@ function calcLateFeeIncome() {
     + '<tr><td style="padding:5px 8px;color:#555">原状回復・清掃費用</td><td style="padding:5px 8px;text-align:right">' + cleanupCost + ' 万円</td></tr>'
     + '<tr style="border-top:2px solid #ddd"><td style="padding:6px 8px;color:#333;font-weight:700">損失合計</td><td style="padding:6px 8px;text-align:right;font-weight:900;color:#dc2626">' + totalCost + ' 万円</td></tr>'
     + '</table>'
-    + '<div style="font-size:11px;color:#666;background:#fff7ed;border:1px solid #fed7aa;border-radius:6px;padding:8px;margin-top:8px">⚠️ 家賃滞納1件で' + totalCost + '万円の損失になることがあります。賃貸管理会社や家賃保証会社の利用で初期段階の回収率が大幅に改善します。TERRA REALTYに管理委託相談を。</div>'
+    + '<div style="font-size:11px;color:#666;background:#fff7ed;border:1px solid #fed7aa;border-radius:6px;padding:8px;margin-top:8px">⚠️ 家賃滞納1件で' + totalCost + '万円の損失になることがあります。賃貸管理会社や家賃保証会社の利用で初期段階の回収率が大幅に改善します。</div>'
     + '<div style="background:rgba(59,130,246,0.06);border:1px solid rgba(59,130,246,0.2);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:12px;color:var(--text);line-height:1.8">💡 <strong>遅延損害金の設定:</strong> 家賃の遅延損害金は年率10〜14.6%が一般的な設定です。ただし実際の徴収は保証会社経由が基本で、直接請求はトラブルになる場合があります。契約書への明記が重要です。</div>'
     + '<div style="text-align:center"><a href="https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent('https://terra-realty-jp.github.io/real-estate/tools/4-kanri-saas.html') + '&text=' + encodeURIComponent('😱 家賃滞納' + months + 'ヶ月で' + stageNames[stage] + 'まで進むと総損失' + totalCost + '万円！\n\n「まあ払ってくれるだろう」が命取り。賃貸オーナーは要確認。\n▶ 不動産かんたんツール（TERRA REALTY）') + '" target="_blank" rel="noopener" style="display:block;text-align:center;background:#06C755;color:#fff;border:none;border-radius:8px;padding:11px;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;box-sizing:border-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M12 2C6.48 2 2 6.0 2 10.9c0 3.5 2.2 6.6 5.6 8.4l-.6 2.3c-.1.3.2.6.5.4l2.8-1.7c.5.1 1.1.1 1.7.1 5.52 0 10-4.0 10-8.9C22 6.0 17.52 2 12 2z"/></svg>LINEでシェア</a></div>';
 }
@@ -15715,7 +15715,7 @@ function calcManagementFeeAudit() {
     + '<tr><td style="padding:6px 8px;border-bottom:1px solid #eee">相場中央値（' + marketMid + '%）との差額/年</td><td style="padding:6px 8px;text-align:right;font-weight:700;color:' + (saving > 0 ? '#dc2626' : '#16a34a') + '">' + (saving > 0 ? '+' + saving : saving) + '万円</td></tr>'
     + '<tr style="background:#fafaf8"><td style="padding:6px 8px;font-weight:700">見直しで10年節約できる額</td><td style="padding:6px 8px;text-align:right;font-weight:700;color:rgba(' + heroColor + ',1)">' + Math.round(saving * 10) + '万円</td></tr>'
     + '</table>'
-    + '<div style="background:#fff9e6;border:1px solid #f0c040;border-radius:8px;padding:10px;font-size:12px;color:#7a5c00;margin-bottom:12px">💡 管理会社の変更は入居中でも可能です。変更時の注意点（敷金・契約の引き継ぎ）はTERRA REALTYにご相談ください。</div>'
+    + '<div style="background:#fff9e6;border:1px solid #f0c040;border-radius:8px;padding:10px;font-size:12px;color:#7a5c00;margin-bottom:12px">💡 管理会社の変更は入居中でも可能です。</div>'
     + '<div style="background:rgba(59,130,246,0.06);border:1px solid rgba(59,130,246,0.2);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:12px;color:var(--text);line-height:1.8">💡 <strong>管理費の適正性確認:</strong> 管理委託費の相場は家賃収入の3〜8%です。管理会社のサービス内容（集金・修繕手配・クレーム対応・入居者募集）と費用のバランスを毎年確認しましょう。</div>'
     + '<button onclick="shareLine(\'賃貸管理費が年' + Math.round(annualCurrent * 10) / 10 + '万円！相場（' + marketLow + '〜' + marketHigh + '%）と比べて' + (saving > 0 ? '+' + saving + '万円高い' : '適正か確認') + '。10年で' + Math.abs(Math.round(saving * 10)) + '万円の差👇 \'+location.href)" style="width:100%;padding:11px;background:#06C755;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer">📤 LINEで共有する</button>';
 }
