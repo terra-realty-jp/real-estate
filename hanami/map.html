@@ -387,7 +387,7 @@
   <button id="btn-elev"  class="risk-btn elev"  onclick="toggleHazard('elev')"  title="色別標高図（国土地理院）">📊 標高図</button>
   <button id="btn-photo"  class="risk-btn photo"  onclick="toggleBasePhoto()"  title="国土地理院 最新空中写真に切り替え">📷 航空写真</button>
   <button id="btn-ritchi" class="risk-btn ritchi" onclick="toggleRitchi()"     title="立地適正化計画（居住誘導区域・都市機能誘導区域）">🏙 立地適正化</button>
-  <button id="btn-diag" class="risk-btn" onclick="toggleDiagMode()" title="地点の用途地域・立地適正化・売りやすさを診断" style="border-color:#c0522b;color:#c0522b;font-weight:700">🔍 売りやすさ診断</button>
+  <button id="btn-diag" class="risk-btn" onclick="toggleDiagMode()" title="地点の用途地域・立地適正化を表示" style="border-color:#c0522b;color:#c0522b;font-weight:700">🔍 この場所の都市計画</button>
   <a href="https://disaportal.gsi.go.jp/" target="_blank" rel="noopener"
      style="font-size:10px;color:var(--text-muted);margin-left:auto;text-decoration:none;white-space:nowrap">
     出典: 国土交通省 →
@@ -851,7 +851,7 @@ function _renderYotoLegend(geojson) {
 // 立地適正化計画 レイヤー
 var _ritchiLayer = null;
 var _ritchiActive = false;
-var RITCHI_CODE_NAME = { '1': '居住誘導区域', '2': '都市機能誘導区域', '3': '特定用途誘導地区' };
+var RITCHI_CODE_NAME = { '2': '居住誘導区域', '3': '都市機能誘導区域' };  // A50_006: 1=立地適正化計画区域（市全域）
 var RITCHI_COLOR = {
   '居住誘導区域':     '#6fa8dc',
   '都市機能誘導区域': '#f6b26b',
@@ -903,7 +903,7 @@ function toggleRitchi() {
 function _getRitchiZoneName(props) {
   var code = String(props['A50_006'] || '');
   if (RITCHI_CODE_NAME[code]) return RITCHI_CODE_NAME[code];
-  var known = ['居住誘導区域', '都市機能誘導区域', '特定用途誘導地区', '市街化区域'];
+  var known = ['居住誘導区域', '都市機能誘導区域'];
   for (var k in props) {
     var s = String(props[k] || '');
     for (var j = 0; j < known.length; j++) {
@@ -941,10 +941,10 @@ function _renderRitchiLegend(geojson) {
   });
 }
 
-// ===== 売りやすさ・資産性診断（用途地域 + 立地適正化）=====
+// ===== この場所の都市計画（用途地域 + 立地適正化）=====
 var _DIAG_WARD = 'hanami';
 var _diagOn = false, _diagYoto = null, _diagRitchi = null, _diagLoading = false;
-var _RITCHI_NAME = { '1':'居住誘導区域','2':'都市機能誘導区域','3':'特定用途誘導地区' };
+var _RITCHI_NAME = { '2':'居住誘導区域','3':'都市機能誘導区域' };
 function toggleDiagMode() {
   var btn = document.getElementById('btn-diag');
   _diagOn = !_diagOn;
@@ -953,7 +953,7 @@ function toggleDiagMode() {
     try { map._container.style.cursor = 'crosshair'; } catch(e) {}
     _loadDiagData();
     _track('diag_open', {ward:_DIAG_WARD});
-    showTownSheet('<div class="popup-town">🔍 売りやすさ診断</div><div style="font-size:13px;color:#555;line-height:1.8;margin-top:6px">地図で<strong>調べたい場所をタップ</strong>してください。その地点の<strong>用途地域・建ぺい率/容積率・立地適正化区域</strong>と、<strong>売りやすさ・資産性の目安</strong>を表示します。</div><div style="font-size:11px;color:#999;margin-top:8px">※ もう一度「売りやすさ診断」を押すと解除します。</div>');
+    showTownSheet('<div class="popup-town">🔍 この場所の都市計画</div><div style="font-size:13px;color:#555;line-height:1.8;margin-top:6px">地図で<strong>調べたい場所をタップ</strong>してください。その地点の<strong>用途地域・建ぺい率/容積率・立地適正化区域</strong>を表示します。</div><div style="font-size:11px;color:#999;margin-top:8px">※ もう一度「この場所の都市計画」を押すと解除します。</div>');
   } else {
     if (btn) btn.classList.remove('active');
     try { map._container.style.cursor = ''; } catch(e) {}
@@ -1005,29 +1005,20 @@ function _diagHtml(yf, rf) {
   var rcode = rf ? String(rf.properties.A50_006 || '') : '';
   var rname = _RITCHI_NAME[rcode] || '';
   var housing = /低層|中高層|住居/.test(yname), commercial = /商業/.test(yname), industrial = /工業/.test(yname);
-  var inRes = rcode === '1', inUrb = rcode === '2' || rcode === '3';
-  var score = 50;
-  if (housing) score += 25; else if (commercial) score += 10; else if (industrial) score -= 20;
-  if (inRes) score += 25; else if (inUrb) score += 15; else score -= 5;
-  var verdict, vcolor;
-  if (score >= 80) { verdict = '◎ 売りやすく資産性も高い'; vcolor = '#16a34a'; }
-  else if (score >= 60) { verdict = '○ 標準的に売りやすい'; vcolor = '#1d4ed8'; }
-  else if (score >= 45) { verdict = '△ やや注意（条件次第）'; vcolor = '#c2410c'; }
-  else { verdict = '⚠ 売りにくい可能性（要確認）'; vcolor = '#dc2626'; }
-  var yc = housing ? '住宅地として標準的で需要が安定。'
-    : commercial ? '商業地で利便性は高いが、住環境より店舗・収益物件向き。'
-    : industrial ? '工業系で住宅需要が限定的。住宅としては売りにくい傾向。'
-    : (yname ? '' : '用途地域の指定が確認できませんでした（市街化調整区域などの可能性。建築制限が強く売りにくい場合あり）。');
-  var rc = inRes ? '市が将来も住宅地として人口・インフラを維持・誘導する区域。資産性が保たれやすい。'
-    : inUrb ? '都市機能（商業・公共施設等）を誘導する区域。利便性・資産性が高い。'
-    : '立地適正化の誘導区域外。将来インフラ・人口が縮小する可能性があり、長期の資産性に注意。';
-  var h = '<div class="popup-town">🔍 売りやすさ・資産性 診断</div>';
-  h += '<div style="font-size:16px;font-weight:900;color:' + vcolor + ';margin:6px 0 10px">' + verdict + '</div>';
+  var inRes = rcode === '2', inUrb = rcode === '3';
+  var yc = housing ? '住居系の用途地域。'
+    : commercial ? '商業系の用途地域（店舗・事務所などが建てやすい）。'
+    : industrial ? '工業系の用途地域（工業専用地域では住宅を建てられない）。'
+    : (yname ? '' : '用途地域の指定なし。千葉市では主に市街化調整区域で、原則として住宅の新築が制限されます。');
+  var rc = inRes ? '千葉市の立地適正化計画で、人口密度を保つため住宅の立地を誘導する区域。'
+    : inUrb ? '医療・福祉・商業などの施設を誘導する区域（居住誘導区域の中に設定）。'
+    : '居住誘導区域の外。区域外で3戸以上の住宅を建てる開発などは、市への届出が必要です。';
+  var h = '<div class="popup-town">🔍 この場所の都市計画</div>';
   h += '<div style="font-size:12px;line-height:1.7;color:#444">';
-  h += '<div style="margin-bottom:8px"><strong>📐 用途地域</strong><br>' + (yname || '指定なし／調整区域の可能性') + (bar ? '（建ぺい率' + bar + '%・容積率' + cbr + '%）' : '') + '<br><span style="color:#666">' + yc + '</span></div>';
+  h += '<div style="margin-bottom:8px"><strong>📐 用途地域</strong><br>' + (yname || '指定なし') + (bar ? '（建ぺい率' + bar + '%・容積率' + cbr + '%）' : '') + '<br><span style="color:#666">' + yc + '</span></div>';
   h += '<div style="margin-bottom:8px"><strong>🏙 立地適正化</strong><br>' + (rname || '誘導区域外') + '<br><span style="color:#666">' + rc + '</span></div>';
   h += '</div>';
-  h += '<div style="font-size:11px;color:#999;line-height:1.6;margin:8px 0 10px">※ 用途地域=国土数値情報A29／立地適正化=A50。浸水・土砂などの災害リスクは上の「重ね合わせ」レイヤーで併せて確認を。再建築可否・接道などの個別判断は専門家への確認が必要です。</div>';
+  h += '<div style="font-size:11px;color:#999;line-height:1.6;margin:8px 0 10px">※ 用途地域=国土数値情報A29／立地適正化=A50（2020年度）。浸水・土砂などの災害リスクは上の「重ね合わせ」レイヤーで併せて確認を。再建築可否・接道などの個別判断は専門家への確認が必要です。</div>';
   h += '<div class="popup-actions"><a href="../tools/1-ai-satei.html" class="popup-btn popup-btn-satei">🏠 査定する</a></div>';
   return h;
 }
