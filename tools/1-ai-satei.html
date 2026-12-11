@@ -8523,6 +8523,7 @@ function calcFundSim() {
     { label:'投資信託（インデックス）', rate: 5.0, color:'#16a34a', note:'長期分散・中リスク' },
     { label:'不動産投資（表面利回り）', rate: 7.0, color:'var(--gold)', note:'実物資産・管理必要' }
   ];
+  var maxFinal = 0;
   var results = plans.map(function(p) {
     var final = Math.round(amount * Math.pow(1 + p.rate / 100, years));
     if (final > maxFinal) maxFinal = final;
@@ -8530,15 +8531,10 @@ function calcFundSim() {
   });
   var fuBestResult = results[results.length - 1];
   var fuHeroRgb = '212,175,55';
-  var fuHero = '<div style="background:linear-gradient(135deg,rgba('+fuHeroRgb+',0.1),rgba('+fuHeroRgb+',0.03));border:2px solid rgba('+fuHeroRgb+',0.4);border-radius:14px;padding:20px;text-align:center;margin-bottom:14px">'
-    +'<div style="font-size:11px;color:var(--gold);font-weight:700;letter-spacing:2px;margin-bottom:6px">最大利回り（不動産投資7%）'+years+'年後</div>'
-    +'<div style="font-size:52px;font-weight:900;color:var(--gold);line-height:1;margin-bottom:4px">'+fuBestResult.final.toLocaleString()+'<span style="font-size:20px">万円</span></div>'
-    +'<div style="font-size:12px;color:var(--text-muted)">元本'+amount.toLocaleString()+'万円 → +'+fuBestResult.gain.toLocaleString()+'万円増加</div>'
-    +'</div>';
+  var fuHero = '';  // 表面利回りを複利で回した額を大きく見せると誇張になるため、目立つ表示はしない
   var html = fuHero+'<div style="background:rgba(0,0,0,0.04);border-radius:8px;padding:12px;margin-top:8px">';
-  html += '<div style="font-size:11px;color:#aaa;margin-bottom:10px">元本 '+amount.toLocaleString()+'万円 × '+years+'年後の試算（複利）</div>';
+  html += '<div style="font-size:11px;color:#aaa;margin-bottom:10px">元本 '+amount.toLocaleString()+'万円 × '+years+'年後の試算（複利）。不動産投資の7%は経費・空室・税金を引く前の表面利回りで、実際の手取りはこれより低くなります。</div>';
   html += '<div style="display:flex;flex-direction:column;gap:8px">';
-  var maxFinal = 0;
   results.forEach(function(r) {
     var barW = maxFinal > 0 ? Math.round(r.final / maxFinal * 100) : 0;
     html += '<div>';

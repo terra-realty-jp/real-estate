@@ -8496,7 +8496,6 @@ function showChartOfflineMsg(canvasId) {
   buildList('move-out-list-a', lists.a, 'a');
   buildList('move-out-list-b', lists.b, 'b');
   buildList('move-out-list-c', lists.c, 'c');
-  updateMoveOutProgress();
 
   window.saveMoCheck = function(key, val) {
     localStorage.setItem(key, val ? '1' : '0');
@@ -8510,6 +8509,7 @@ function showChartOfflineMsg(canvasId) {
     var el = document.getElementById('move-out-progress');
     if (el) el.textContent = done + ' / ' + total + ' 完了' + (done === total && total > 0 ? ' ✅' : '');
   };
+  updateMoveOutProgress();
   window.resetMoveOutChecklist = function() {
     ['a','b','c'].forEach(function(p) { [0,1,2,3,4,5].forEach(function(i) { localStorage.removeItem('mo_' + p + '_' + i); }); });
     buildList('move-out-list-a', lists.a, 'a');
@@ -12129,7 +12129,7 @@ function calcRenovBudget() {
   var el = document.getElementById('renov-budget-result'); if (!el) return;
   var budget = parseInt(document.getElementById('rb_budget').value) || 300;
   var age = parseInt(document.getElementById('rb_age').value) || 25;
-  var tenant = document.getElementById('rb_tenant').value;
+  var tenant = (document.getElementById('rb_target') || {}).value || 'young';
   var issue = document.getElementById('rb_issue').value;
   var ACCENT = '#2563eb', BG = 'rgba(37,99,235,0.07)', BDR = 'rgba(37,99,235,0.2)';
   var allocs = [];
@@ -13551,7 +13551,7 @@ function calcBlueReturn() {
   var blue65Tax = taxRate(salaryBase + blueIncome65) - taxRate(salaryBase);
   var blue10Tax = taxRate(salaryBase + blue10Income) - taxRate(salaryBase);
 
-  var住民税Rate = 0.10;
+  var 住民税Rate = 0.10;
   var whiteLiv = whiteIncome * 住民税Rate;
   var blue65Liv = blueIncome65 * 住民税Rate;
   var blue10Liv = blue10Income * 住民税Rate;
