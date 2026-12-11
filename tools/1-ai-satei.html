@@ -8523,6 +8523,11 @@ function calcFundSim() {
     { label:'投資信託（インデックス）', rate: 5.0, color:'#16a34a', note:'長期分散・中リスク' },
     { label:'不動産投資（表面利回り）', rate: 7.0, color:'var(--gold)', note:'実物資産・管理必要' }
   ];
+  var results = plans.map(function(p) {
+    var final = Math.round(amount * Math.pow(1 + p.rate / 100, years));
+    if (final > maxFinal) maxFinal = final;
+    return { label: p.label, rate: p.rate, final: final, gain: final - amount, color: p.color, note: p.note };
+  });
   var fuBestResult = results[results.length - 1];
   var fuHeroRgb = '212,175,55';
   var fuHero = '<div style="background:linear-gradient(135deg,rgba('+fuHeroRgb+',0.1),rgba('+fuHeroRgb+',0.03));border:2px solid rgba('+fuHeroRgb+',0.4);border-radius:14px;padding:20px;text-align:center;margin-bottom:14px">'
@@ -8534,11 +8539,6 @@ function calcFundSim() {
   html += '<div style="font-size:11px;color:#aaa;margin-bottom:10px">元本 '+amount.toLocaleString()+'万円 × '+years+'年後の試算（複利）</div>';
   html += '<div style="display:flex;flex-direction:column;gap:8px">';
   var maxFinal = 0;
-  var results = plans.map(function(p) {
-    var final = Math.round(amount * Math.pow(1 + p.rate / 100, years));
-    if (final > maxFinal) maxFinal = final;
-    return { label: p.label, rate: p.rate, final: final, gain: final - amount, color: p.color, note: p.note };
-  });
   results.forEach(function(r) {
     var barW = maxFinal > 0 ? Math.round(r.final / maxFinal * 100) : 0;
     html += '<div>';
