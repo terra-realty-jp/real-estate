@@ -80,6 +80,8 @@ git checkout -b feature/<機能名>            # 整理作業なら chore/<内�
 node scripts/dev/check.js            # dev との差分で変わったファイルだけ検査（通常はこれ）
 node scripts/dev/check.js --all      # 全ファイルを検査
 node scripts/dev/check.js tools/1-ai-satei.html supabase-client.js   # ファイルを指定
+node scripts/dev/check-site.js       # 全ページの点検（リンク切れ・未定義の関数・載せてはいけない語・必須の部品）
+python3 scripts/dev/check-live.py    # 本番をブラウザで開いて点検（毎朝 live-check.yml でも自動実行）
 ```
 
 - HTML 内のインラインスクリプト（JSON-LD を除く）、`.js`、`.gs` の構文を検査する。標準ライブラリのみで動く
