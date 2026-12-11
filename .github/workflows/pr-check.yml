@@ -1,4 +1,4 @@
-name: PR チェック（構文・秘密情報）
+name: PR チェック（構文・サイト点検・秘密情報）
 
 # dev / main 向けの PR で自動実行する。失敗したらマージ前に直す。
 on:
@@ -32,6 +32,9 @@ jobs:
         env:
           BASE_REF: origin/${{ github.base_ref || 'dev' }}
         run: node scripts/dev/check.js
+
+      - name: サイト全体の点検（リンク切れ・未定義の関数・載せてはいけない語・必須の部品）
+        run: node scripts/dev/check-site.js
 
       - name: 秘密情報の混入チェック
         # service_role キー・Resend キーなど「公開してはいけない値」の形をしたものが差分に入っていないか

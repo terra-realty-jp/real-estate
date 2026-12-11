@@ -1,0 +1,55 @@
+name: 本番の毎朝点検
+
+# 公開中の主なページを実際のブラウザで開き、エラー・地図の消失を探す（C-3）。
+# 問題があれば Issue を作る（同じ Issue が開いていればコメントを足す）。直ったら自動で閉じる。
+on:
+  schedule:
+    - cron: '43 21 * * *'   # 毎朝 6:43（日本時間）
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: ブラウザの準備
+        run: |
+          pip install playwright==1.49.1
+          python -m playwright install --with-deps chromium
+
+      - name: 本番を点検
+        id: run
+        continue-on-error: true
+        run: python scripts/dev/check-live.py
+
+      - name: 結果を Issue に反映
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ steps.run.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITLE="本番の毎朝点検で問題が見つかりました"
+          NUM=$(gh issue list --state open --search "in:title $TITLE" --json number --jq '.[0].number // empty')
+          if [ "$OUTCOME" = "failure" ]; then
+            BODY="$(cat check-live-result.md 2>/dev/null || echo '点検スクリプトが結果を出力できませんでした（実行の記録を確認してください）')
+
+          実行の記録: $RUN_URL"
+            if [ -n "$NUM" ]; then
+              gh issue comment "$NUM" --body "$BODY"
+            else
+              gh issue create --title "$TITLE" --body "$BODY"
+            fi
+            exit 1
+          elif [ -n "$NUM" ]; then
+            gh issue close "$NUM" --comment "今朝の点検では問題はありませんでした。自動で閉じます。 $RUN_URL"
+          fi
