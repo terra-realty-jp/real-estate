@@ -22,10 +22,12 @@ else:
 ZONE_COLORS = {
     '居住誘導区域':     '#6fa8dc',
     '都市機能誘導区域': '#f6b26b',
-    '特定用途誘導地区': '#ff9900',
 }
+# A50_006: 1=立地適正化計画区域（千葉市はほぼ市全域）、2=居住誘導区域、3=都市機能誘導区域
+# 1 は市全域を覆うため地図に出さない。3 は 2 の中にあるので先に並べる（地点判定で優先させるため）
 
-def centroid_in_box(coords):
+def any_point_in_box(coords):
+    # 重心ではなく「頂点が1つでも枠内」で判定する（大きな区域が重心の位置で落ちるのを防ぐ）
     try:
         flat = []
         def flatten(c):
@@ -37,9 +39,7 @@ def centroid_in_box(coords):
         flatten(coords)
         if not flat:
             return False
-        lng = sum(p[0] for p in flat) / len(flat)
-        lat = sum(p[1] for p in flat) / len(flat)
-        return SOUTH <= lat <= NORTH and WEST <= lng <= EAST
+        return any(SOUTH <= p[1] <= NORTH and WEST <= p[0] <= EAST for p in flat)
     except Exception:
         return False
 
@@ -47,7 +47,9 @@ with open(SRC, encoding='utf-8') as f:
     data = json.load(f)
 
 features = [feat for feat in data.get('features', [])
-            if centroid_in_box(feat.get('geometry', {}).get('coordinates', []))]
+            if str(feat.get('properties', {}).get('A50_006')) != '1'
+            and any_point_in_box(feat.get('geometry', {}).get('coordinates', []))]
+features.sort(key=lambda f: str(f.get('properties', {}).get('A50_006')) != '3')
 
 result = {
     'type': 'FeatureCollection',
