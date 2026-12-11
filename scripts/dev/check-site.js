@@ -1,0 +1,149 @@
+#!/usr/bin/env node
+/**
+ * サイト全体の点検（C-1）— 標準ライブラリのみ。PR のたびに GitHub Actions でも実行する。
+ *
+ *   node scripts/dev/check-site.js          # 公開している全 HTML を点検
+ *   node scripts/dev/check-site.js a.html   # 指定ファイルだけ
+ *
+ * 点検内容（1つでも見つかれば終了コード 1）
+ *   1. 壊れたリンク: href / src が指すサイト内のファイルが存在するか
+ *   2. 未定義の関数: onclick などから呼んでいる関数が、そのページ（または読み込んだ .js）で定義されているか
+ *   3. 載せてはいけない語: 運営者の個人情報・終了した相談受付への誘導・確認できない数字など
+ *   4. 必須の部品: 地図ページの地図処理など、消えてはいけないもの
+ *
+ * 例外を足すときは、理由をコメントで書くこと。
+ */
+const fs = require('fs');
+const path = require('path');
+const { execSync } = require('child_process');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const SKIP = [/^node_modules\//, /^\.preview\//, /^docs\//, /^marketing\//, /^reports\//, /^tools\/manual-/, /^assets\/flyer\//];
+
+// 載せてはいけない語（正規表現, 理由）
+const BANNED = [
+  [/@gmail\.com/i, '個人のメールアドレス（運営者の連絡先は載せない）'],
+  [/TERRA\s*(REALTY)?\s*に(ご)?相談|無料相談はこちら|お気軽にご相談/, '終了した相談受付への誘導'],
+  [/の成約実績は|成約実績が(?:あ|多)|成約実績あり/, '実在しない実績（運営者に取引実績はない）'],
+  [/上限45万円程度|老朽危険空き?家除却支援事業/, '確認できない千葉市の補助制度'],
+  [/千葉市空き家バンク/, '確認できない千葉市の制度'],
+  [/3年10[ヶか]月以内[^。]{0,20}(3,000万|空き家特例)/, '空き家特例の期限の誤り（3年10か月は取得費加算の期限）'],
+  [/スタッフ回答/, '実在しない回答者の表示'],
+];
+
+// 必ずあるべき部品（ページの種類ごと）。2026-11-29 に地図の処理が丸ごと消えた事故の再発防止
+const REQUIRED = [
+  [/^[a-z]+\/map\.html$/, [/L\.map\(/, /TOWN_DATA/, /leaflet/i], '地図の処理'],
+];
+function checkRequired(rel, html) {
+  const errs = [];
+  for (const [fre, parts, label] of REQUIRED) {
+    if (!fre.test(rel)) continue;
+    for (const p of parts) if (!p.test(html)) errs.push(`必須の部品がない（${label}）: ${p}`);
+  }
+  return errs;
+}
+
+function sh(cmd) {
+  return execSync(cmd, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+}
+
+function targets(args) {
+  const named = args.filter(a => !a.startsWith('--'));
+  const list = named.length ? named : sh('git ls-files "*.html"').split('\n');
+  return list.filter(f => f && f.endsWith('.html') && !SKIP.some(r => r.test(f)) && fs.existsSync(path.join(ROOT, f)));
+}
+
+// 1. リンク先ファイルの有無
+function checkLinks(rel, html) {
+  const errs = [];
+  const re = /\s(?:href|src)\s*=\s*"([^"]*)"/g;
+  let m;
+  while ((m = re.exec(html))) {
+    let u = m[1].trim();
+    if (!u || /^(https?:|mailto:|tel:|javascript:|data:|#|\/\/|sms:|line:)/i.test(u)) continue;
+    if (/['+]/.test(u) || u.includes('${') || u.includes("'+") || u.includes('" +') || u.includes('{{')) continue; // JS で組み立てる URL
+    u = u.split('#')[0].split('?')[0];
+    if (!u) continue;
+    let p;
+    if (u.startsWith('/real-estate/')) p = path.join(ROOT, u.slice('/real-estate/'.length));
+    else if (u.startsWith('/')) continue; // サイト外（ドメイン直下）は対象外
+    else p = path.join(ROOT, path.dirname(rel), u);
+    try { p = decodeURIComponent(p); } catch (e) {}
+    if (u.endsWith('/')) p = path.join(p, 'index.html');
+    if (!fs.existsSync(p)) errs.push(`リンク切れ: ${m[1]}`);
+  }
+  return errs;
+}
+
+// 2. onclick などから呼ぶ関数が定義されているか
+const BUILTIN = new Set(['if', 'return', 'alert', 'confirm', 'event', 'this', 'window', 'document', 'history', 'location', 'setTimeout', 'parseInt', 'parseFloat', 'Number', 'String', 'encodeURIComponent', 'navigator', 'console', 'localStorage', 'Math', 'Object', 'Array', 'JSON', 'gtag', 'fetch', 'scrollTo', 'print', 'open', 'void', 'typeof', 'function', 'catch', 'then', 'new']);
+function checkHandlers(rel, html) {
+  let code = '';
+  const sre = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+  let m;
+  while ((m = sre.exec(html))) {
+    const src = (m[1].match(/src\s*=\s*"([^"]+)"/) || [])[1];
+    if (src && !/^https?:|^\/\//.test(src)) {
+      const p = path.join(ROOT, path.dirname(rel), src.split('?')[0]);
+      if (fs.existsSync(p)) code += fs.readFileSync(p, 'utf8') + '\n';
+    } else if (!src) code += m[2] + '\n';
+  }
+  const defined = new Set();
+  const dre = /function\s+([A-Za-z_$][\w$]*)|(?:window\.|var\s+|let\s+|const\s+|^|[;{\s])([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:function|\()/gm;
+  while ((m = dre.exec(code))) defined.add(m[1] || m[2]);
+  const errs = new Set();
+  const hre = /\son[a-z]+\s*=\s*"([^"]*)"/g;
+  while ((m = hre.exec(html))) {
+    // 文字列の中（'rgba(…)' や 'var(--x)' など）は関数呼び出しではないので除く
+    const body = m[1].replace(/\\'.*?\\'/g, "''").replace(/'(?:[^'\\]|\\.)*'|&quot;.*?&quot;|`[^`]*`/g, "''");
+    const cre = /(^|[^\w$.])([A-Za-z_$][\w$]*)\s*\(/g;
+    let c;
+    while ((c = cre.exec(body))) {
+      const name = c[2];
+      if (BUILTIN.has(name) || defined.has(name)) continue;
+      errs.add(`未定義の関数: ${name}()`);
+    }
+  }
+  return [...errs];
+}
+
+// 運営者の実名は、語そのものをこの公開リポジトリに書かないよう SHA-256 で照合する
+// （漢字2文字の並び、または英字8文字の単語を小文字にしてハッシュを比べる）
+const NAME_HASH = new Set([
+  '6a2a79ce3c6c59291e46d181cd3c649a0160d7b039191eddfce9029ac4eaa800',
+  'ee45666116d8c7604fe049735ba9a3ac2eae9aec7a3065ff127a2774d7cd56ca',
+]);
+const crypto = require('crypto');
+function hasOwnerName(html) {
+  const sha = t => crypto.createHash('sha256').update(t).digest('hex');
+  const cjk = html.match(/[\u4e00-\u9fff]{2,}/g) || [];
+  for (const run of cjk) for (let i = 0; i + 2 <= run.length; i++) if (NAME_HASH.has(sha(run.slice(i, i + 2)))) return true;
+  const words = html.match(/[A-Za-z]{8,}/g) || [];
+  for (const w of words) { const l = w.toLowerCase(); for (let i = 0; i + 8 <= l.length; i++) if (NAME_HASH.has(sha(l.slice(i, i + 8)))) return true; }
+  return false;
+}
+
+function checkBanned(html) {
+  const errs = [];
+  if (hasOwnerName(html)) errs.push('載せてはいけない語（運営者の実名）');
+  for (const [re, why] of BANNED) {
+    const m = html.match(re);
+    if (m) errs.push(`載せてはいけない語（${why}）: 「${m[0]}」`);
+  }
+  return errs;
+}
+
+const files = targets(process.argv.slice(2));
+let bad = 0;
+for (const rel of files) {
+  const html = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+  const errs = [...checkLinks(rel, html), ...checkHandlers(rel, html), ...checkBanned(html), ...checkRequired(rel, html)];
+  if (errs.length) {
+    bad++;
+    console.log(`✗ ${rel}`);
+    errs.forEach(e => console.log(`    ${e}`));
+  }
+}
+console.log(`点検 ${files.length} ページ / 問題あり ${bad} ページ`);
+process.exit(bad ? 1 : 0);

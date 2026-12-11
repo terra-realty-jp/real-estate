@@ -1382,6 +1382,29 @@
       </div>
     </div>
     <div id="sekisan-val-result"></div>
+    <script>
+    // 積算評価（簡易）: 土地＝路線価×面積、建物＝再調達価格×延床×残存割合。
+    // 再調達価格（万円/㎡）は金融機関が使う目安の一例で、実際の評価は金融機関ごとに異なる。
+    function calcSekisanVal() {
+      var el = document.getElementById('sekisan-val-result'); if (!el) return;
+      function v(id, d) { var e = document.getElementById(id); var n = e ? parseFloat(e.value) : NaN; return isNaN(n) ? d : n; }
+      var lp = v('sv_land_price', 0), la = v('sv_land_area', 0), fa = v('sv_floor_area', 0), age = v('sv_age', 0), ask = v('sv_ask', 0);
+      var st = (document.getElementById('sv_struct') || {}).value || 'steel';
+      var life = { wood: 22, steel: 34, rc: 47 }[st] || 34;
+      var unit = { wood: 15, steel: 18, rc: 20 }[st] || 18;
+      var land = Math.round(lp * la / 10);
+      var bld = Math.round(unit * fa * Math.max(0, life - age) / life);
+      var total = land + bld;
+      var ratio = ask > 0 ? Math.round(total / ask * 100) : 0;
+      el.innerHTML = '<div style="margin-top:12px;padding:12px 14px;background:rgba(0,0,0,0.03);border-radius:8px;font-size:13px;line-height:1.9">'
+        + '土地：' + land.toLocaleString() + '万円（路線価' + lp + '千円/㎡ × ' + la + '㎡）<br>'
+        + '建物：' + bld.toLocaleString() + '万円（' + unit + '万円/㎡ × ' + fa + '㎡ × 残り' + Math.max(0, life - age) + '年/' + life + '年）<br>'
+        + '<strong>積算評価（目安）：' + total.toLocaleString() + '万円</strong>' + (ask > 0 ? '（売出価格の約' + ratio + '%）' : '')
+        + '<div style="font-size:11px;color:var(--text-muted);margin-top:6px">※ 建物の再調達価格（木造15・鉄骨18・RC20万円/㎡）と耐用年数は目安です。実際の評価は金融機関によって異なります。路線価は国税庁の路線価図で確認できます。</div>'
+        + '</div>';
+    }
+    calcSekisanVal();
+    </script>
   </div>
 
   <!-- 投資物件 現地調査チェックリスト -->

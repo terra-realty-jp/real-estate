@@ -67,7 +67,7 @@
 
 作業は「合格するまで直す」。次をすべて満たしたら PR を出してよい。
 
-1. `node scripts/dev/check.js` がエラー 0（PR では GitHub Actions でも自動実行され、失敗するとマージできない）
+1. `node scripts/dev/check.js` と `node scripts/dev/check-site.js`（リンク切れ・未定義の関数・載せてはいけない語・地図などの必須部品）がエラー 0（PR では GitHub Actions でも自動実行され、失敗するとマージできない）。本番は毎朝 `live-check.yml` が点検し、問題があれば Issue を作る
 2. UI 変更があれば、スマホ幅の画像を撮り、表示崩れ・文言の誤りがない
 3. DB 変更があれば、SQL をローカルの Postgres で2回実行して成功し、拒否されるべき操作が拒否される
 4. `reviewer` エージェントの指摘のうち「要修正」がすべて解消されている

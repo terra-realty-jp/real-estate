@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""
+本番の毎朝点検（C-3）。公開中の主なページを実際のブラウザで開き、
+  - ページが 200 で返るか
+  - 読み込み時に JavaScript のエラーが出ないか
+  - 地図ページで地図（.leaflet-container）が描かれるか
+を確かめる。問題があれば一覧を出して終了コード 1。
+
+  python3 scripts/dev/check-live.py                       # 本番
+  BASE_URL=http://127.0.0.1:8000/ python3 scripts/dev/check-live.py   # 手元
+
+結果は check-live-result.md にも書く（GitHub Actions が Issue に貼る）。
+"""
+import asyncio
+import os
+import sys
+
+from playwright.async_api import async_playwright
+
+BASE = os.environ.get('BASE_URL', 'https://terra-realty-jp.github.io/real-estate/')
+WARDS = ['inage', 'chuo', 'hanami', 'wakaba', 'midori', 'mihama']
+PAGES = ['index.html', 'tools/index.html', 'privacy.html']
+PAGES += [f'tools/{n}' for n in ['1-ai-satei.html', '2-akiya-hunter.html', '3-owner-direct.html',
+                                 '4-kanri-saas.html', '5-toushi-bunseki.html', '6-sozoku-zei.html']]
+for w in WARDS:
+    PAGES += [f'{w}/index.html', f'{w}/map.html', f'{w}/qa.html']
+PAGES += ['inage/akiya-guide.html', 'midori/area-heta.html', 'hanami/area-kotehashi.html']
+
+# 外部サービス側の一時的な失敗は、サイトの壊れではないので数えない
+IGNORE = ['googletagmanager', 'gtag', 'Failed to fetch', 'NetworkError', 'Load failed', 'supabase']
+
+
+async def check(browser, path):
+    page = await browser.new_page(viewport={'width': 390, 'height': 844})
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e).split('\n')[0]))
+    problems = []
+    try:
+        resp = await page.goto(BASE + path, wait_until='load', timeout=45000)
+        if not resp or resp.status != 200:
+            problems.append(f'HTTP {resp.status if resp else "応答なし"}')
+        await page.wait_for_timeout(2500)
+        if path.endswith('/map.html'):
+            if await page.locator('.leaflet-container').count() == 0:
+                problems.append('地図が描かれていない')
+    except Exception as e:  # noqa: BLE001
+        problems.append(f'開けない: {str(e).splitlines()[0][:150]}')
+    for e in errors:
+        if not any(k in e for k in IGNORE):
+            problems.append(f'JSエラー: {e[:200]}')
+    await page.close()
+    return path, problems
+
+
+async def main():
+    async with async_playwright() as p:
+        browser = await p.chromium.launch()
+        results = []
+        for path in PAGES:
+            results.append(await check(browser, path))
+        await browser.close()
+    bad = [(p, pr) for p, pr in results if pr]
+    lines = [f'点検 {len(results)} ページ / 問題あり {len(bad)} ページ（{BASE}）', '']
+    for p, pr in bad:
+        lines.append(f'- **{p}**')
+        lines += [f'  - {x}' for x in pr]
+    text = '\n'.join(lines)
+    print(text)
+    with open('check-live-result.md', 'w', encoding='utf-8') as f:
+        f.write(text + '\n')
+    sys.exit(1 if bad else 0)
+
+
+asyncio.run(main())
