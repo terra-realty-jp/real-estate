@@ -158,7 +158,7 @@ function buildReportHtml(ym, ymLabel, sections, latestLabel) {
   <div class="note">このレポートの価格は、広告に出る「売出価格」ではなく<b>実際に売れた価格（取引価格）</b>の中央値です。売出価格は実際の取引価格より高く出るのが一般的なため、売却・購入の検討にはこちらが現実的な目安になります。なお取引件数が少ない種別は、中央値・前年比が大きくぶれることがあります。</div>
 ${sections}
   <div class="foot">
-    <p>より詳しく町ごとの価格を知りたい方は <a href="../../index.html">TERRA REALTY 不動産かんたんツール</a> をご利用ください。相場マップ・AI査定・売りやすさ診断すべて無料・登録不要です。</p>
+    <p>より詳しく町ごとの価格を知りたい方は <a href="../../index.html">TERRA REALTY 不動産かんたんツール</a> をご利用ください。相場マップ・AI査定・地点ごとの都市計画の確認がすべて無料・登録不要です。</p>
     <p>powered by TERRA REALTY</p>
   </div>
 </div>

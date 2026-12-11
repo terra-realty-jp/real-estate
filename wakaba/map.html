@@ -859,8 +859,6 @@ var RITCHI_CODE_NAME = { '2': '居住誘導区域', '3': '都市機能誘導区�
 var RITCHI_COLOR = {
   '居住誘導区域':     '#6fa8dc',
   '都市機能誘導区域': '#f6b26b',
-  '特定用途誘導地区': '#ff9900',
-  '市街化区域':       '#cccccc'
 };
 
 function toggleRitchi() {
@@ -880,7 +878,9 @@ function toggleRitchi() {
     })
     .then(function(geojson) {
       var zoneColors = geojson.zone_colors || RITCHI_COLOR;
-      _ritchiLayer = L.geoJSON(geojson, {
+      // 地点判定用に「都市機能→居住」の順で並んでいるので、描画は逆順にして都市機能誘導区域を上に描く
+      var drawData = { type: 'FeatureCollection', features: (geojson.features || []).slice().reverse() };
+      _ritchiLayer = L.geoJSON(drawData, {
         style: function(feature) {
           var props = feature.properties || {};
           var zoneName = _getRitchiZoneName(props);
