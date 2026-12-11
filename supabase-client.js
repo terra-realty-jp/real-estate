@@ -499,7 +499,7 @@ function sbLogCardUsage(toolId, cardId, action, resultLabel) {
     } catch(e) {}
   }
   // Supabaseに非同期送信（カラムがなければ静かに失敗）
-  if (_sbOK) {
+  if (_sbOK && _db) {
     var payload = {
       tool_id: toolId,
       card_id: cardId,
