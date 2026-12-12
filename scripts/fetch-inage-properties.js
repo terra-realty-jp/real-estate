@@ -253,6 +253,8 @@ async function upsertToSupabase(rows, quarters) {
     console.log('[SKIP] SUPABASE_URL/SUPABASE_SERVICE_KEY が未設定のためSupabase保存をスキップ');
     return;
   }
+  // 取得0件のまま全件削除すると稲毛区のデータが消えるので、消す前に止める
+  if (!rows.length) throw new Error('取得0件のため、既存データを残して終了します');
   // 既存の同期間データを削除してから INSERT（重複防止）
   console.log('\n既存データをクリア中...');
   await deleteExistingQuarters(quarters);
