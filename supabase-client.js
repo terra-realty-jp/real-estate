@@ -138,7 +138,7 @@ async function sbGetTownPrices(townNames) {
       .in('town_name', townNames)
       .order('trade_year', { ascending: false })
       .order('trade_quarter', { ascending: false })
-      .limit(1000); // 12四半期分が入るように（Supabase の1回の上限は1000行）
+      .limit(1000); // Supabase の1回の上限は1000行。表にある町だけで絞るので、12四半期でも通常は収まる
     if (error) { console.warn('[Supabase] sbGetTownPrices:', error.message); return null; }
     if (!data || data.length === 0) return null;
 
@@ -290,7 +290,7 @@ async function sbGetWardPrices(wardName, townNames) {
       .eq('ward', wardName)
       .order('trade_year', { ascending: false })
       .order('trade_quarter', { ascending: false })
-      .limit(1000); // 12四半期分が入るように（Supabase の1回の上限は1000行）
+      .limit(1000); // Supabase の1回の上限は1000行。表にある町だけで絞るので、12四半期でも通常は収まる
     if (townNames && townNames.length) q = q.in('town_name', townNames);
     const { data, error } = await q;
     if (error) { console.warn('[Supabase] sbGetWardPrices:', error.message); return null; }

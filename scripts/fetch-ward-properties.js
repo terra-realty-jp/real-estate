@@ -263,6 +263,10 @@ async function processWard(cityCode) {
   console.log(`  既存データ削除中...`);
   const del = await supabaseRequest(`/rest/v1/ward_properties?ward=eq.${encodeURIComponent(ward.name)}`, 'DELETE', null);
   console.log(`  削除: ${del.status}`);
+  if (del.status < 200 || del.status >= 300) {
+    // 消せないまま INSERT すると全件が二重になるので止める
+    throw new Error(`既存データの削除に失敗 (HTTP ${del.status})`);
+  }
 
   // バッチ INSERT (100件ずつ)
   const BATCH = 100;

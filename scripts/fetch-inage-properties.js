@@ -241,17 +241,11 @@ function transformRecords(rawData, fallbackYear, fallbackQuarter) {
 }
 
 async function deleteExistingQuarters(quarters) {
-  // 処理対象の四半期の既存データを削除（重複INSERT防止）
-  for (const { year, q } of quarters) {
-    const path = `/rest/v1/inage_properties?trade_year=eq.${year}&trade_quarter=eq.${q}`;
-    try {
-      await supabaseRequest(path, 'DELETE', null);
-      console.log(`  削除: ${year}年Q${q} の既存データをクリア`);
-    } catch (e) {
-      console.warn(`  [WARN] DELETE ${year}Q${q}: ${e.message}`);
-    }
-    await new Promise(r => setTimeout(r, 200));
-  }
+  // 稲毛区の既存データをすべて消してから入れ直す（他区と同じ方式）。
+  // 四半期ごとに消すと、取得範囲より古い四半期が残り続けて期間がそろわないため（2026-12-12）。
+  // supabaseRequest は 2xx 以外で reject するので、失敗したら INSERT の前に止まる。
+  await supabaseRequest('/rest/v1/inage_properties?id=not.is.null', 'DELETE', null);
+  console.log(`  削除: 稲毛区の既存データをクリア（${quarters.length}四半期分を入れ直す）`);
 }
 
 async function upsertToSupabase(rows, quarters) {
