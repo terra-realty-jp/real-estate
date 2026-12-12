@@ -309,4 +309,5 @@ async function main() {
   console.log('\n完了');
 }
 
-main();
+if (require.main === module) main();
+module.exports = { WARDS, normalizeTown, classifyType, parseRecord, fetchQuarter, getRecentQuarters };
