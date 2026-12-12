@@ -14,6 +14,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: dev
 
       - name: GDAL（ogr2ogr）インストール（オプション）
         run: sudo apt-get install -y gdal-bin || echo "GDAL install skipped"
@@ -54,8 +56,8 @@ jobs:
             echo "変更なし"
           else
             git commit -m "data: 用途地域GeoJSON更新（稲毛区・国土数値情報A29）"
-            git pull --rebase origin main
-            git push origin main
+            git pull --rebase origin dev
+            git push origin HEAD:dev
           fi
 
   # 失敗したら必ずメールで知らせる（静かに壊れるのを防ぐ）

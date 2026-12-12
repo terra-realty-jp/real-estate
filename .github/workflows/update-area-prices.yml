@@ -16,6 +16,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: dev
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -36,8 +38,8 @@ jobs:
             echo "変更なし - スキップ"
           else
             git commit -m "data: エリア単価データを月次更新（$(date +'%Y-%m-%d')）"
-            git pull --rebase origin main
-            git push origin main
+            git pull --rebase origin dev
+            git push origin HEAD:dev
           fi
 
   # 失敗したら必ずメールで知らせる（静かに壊れるのを防ぐ）

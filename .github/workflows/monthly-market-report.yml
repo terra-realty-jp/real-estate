@@ -17,6 +17,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: dev
 
       - name: Generate monthly market report
         run: node scripts/generate-market-report.js
@@ -27,7 +29,8 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add reports/market/ sitemap.xml
           git diff --staged --quiet || git commit -m "report: $(TZ=Asia/Tokyo date '+%Y年%-m月') 相場レポートを自動生成"
-          git push
+          git pull --rebase origin dev
+          git push origin HEAD:dev
 
   # 失敗したら必ずメールで知らせる（静かに壊れるのを防ぐ）
   notify-failure:

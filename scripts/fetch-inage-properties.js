@@ -97,6 +97,7 @@ function fetchInageQuarter(year, quarter) {
       const chunks = [];
       res.on('data', chunk => chunks.push(chunk));
       res.on('end', () => {
+        if (res.statusCode !== 200) return reject(new Error(`HTTP ${res.statusCode}`));
         const buf = Buffer.concat(chunks);
         const decompress = (res.headers['content-encoding'] === 'gzip')
           ? cb => zlib.gunzip(buf, cb)
@@ -188,7 +189,8 @@ async function fetchInageData(quarters) {
         console.log(`    → データなし (status: ${json.status})`);
       }
     } catch (e) {
-      console.warn(`    [WARN] ${year}Q${q}: ${e.message}`);
+      // 1四半期でも取れなければ、既存データを消す前に止める（欠けたデータで上書きしない）
+      throw new Error(`${year}年Q${q} の取得に失敗: ${e.message}`);
     }
     await new Promise(r => setTimeout(r, 500));
   }
@@ -285,7 +287,7 @@ async function upsertToSupabase(rows, quarters) {
 }
 
 async function main() {
-  const quarters = getRecentQuarters(5); // 直近5四半期（約1年強）を取得
+  const quarters = getRecentQuarters(12); // 直近12四半期。6区で期間をそろえる（D0-3, 2026-12-12。以前は5四半期）
   const fromLabel = `${quarters[0].year}Q${quarters[0].q}`;
   const toLabel   = `${quarters[quarters.length-1].year}Q${quarters[quarters.length-1].q}`;
 
