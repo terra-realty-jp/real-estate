@@ -320,7 +320,10 @@ async function main() {
   console.log('\n完了');
 }
 
+if (require.main === module) {
 main().catch(e => {
   console.error('エラー:', e.message);
   process.exit(1);
 });
+}
+module.exports = { TOWN_NORMALIZE, normalizeTown, classifyType, transformRecords, fetchInageQuarter, getRecentQuarters };
