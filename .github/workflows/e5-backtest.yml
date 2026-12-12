@@ -1,0 +1,27 @@
+name: E5 参考価格帯の答え合わせ（読み取りのみ）
+
+# 区×種類の参考価格帯（元データ8四半期の10〜90%点）が、その後4四半期の取引をどれだけ含むかを数える（strategy experiments.md#E5）。
+# DB には書き込まない。結果は実行ページの Summary と e5-backtest.md（成果物）に出る。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: 答え合わせ
+        env:
+          MLIT_API_KEY: ${{ secrets.MLIT_API_KEY }}
+        run: node scripts/e5-backtest.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e5-backtest
+          path: e5-backtest.md
