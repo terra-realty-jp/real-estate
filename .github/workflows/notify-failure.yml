@@ -19,4 +19,10 @@ jobs:
           WORKFLOW_NAME:  ${{ github.workflow }}
           REPO:           ${{ github.repository }}
           RUN_URL:        ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: python3 scripts/notify-workflow-failure.py
+        run: |
+          # メール送信の設定がないときは、通知ジョブ自体を失敗させない（GitHub からの失敗メールで代わりに届く）
+          if [ -z "$RESEND_API_KEY" ] || [ -z "$REPORT_EMAIL" ]; then
+            echo "RESEND_API_KEY / REPORT_EMAIL が未設定のため、独自のメール通知はスキップします"
+            exit 0
+          fi
+          python3 scripts/notify-workflow-failure.py
