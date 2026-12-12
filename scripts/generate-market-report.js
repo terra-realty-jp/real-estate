@@ -58,8 +58,14 @@ const median = arr => {
 const qIndex = r => r.trade_year * 4 + r.trade_quarter; // 四半期の通し番号
 
 async function fetchWardStats(ward) {
-  const cols = 'select=property_type,town_name,price_per_sqm,trade_year,trade_quarter';
-  const rows = await sbGet(`/rest/v1/${ward.table}?${cols}${ward.filter}&price_per_sqm=not.is.null&limit=5000`);
+  const cols = 'select=id,property_type,town_name,price_per_sqm,trade_year,trade_quarter';
+  // Supabase は1回に最大1000行しか返さないので、並び順を決めて1000行ずつ全件を取る
+  let rows = [];
+  for (let off = 0; ; off += 1000) {
+    const page = await sbGet(`/rest/v1/${ward.table}?${cols}${ward.filter}&price_per_sqm=not.is.null&order=trade_year.desc,trade_quarter.desc,id.asc&limit=1000&offset=${off}`);
+    rows = rows.concat(page);
+    if (page.length < 1000) break;
+  }
   if (!rows.length) return null;
 
   const latestQ = Math.max(...rows.map(qIndex));
@@ -79,7 +85,8 @@ async function fetchWardStats(ward) {
   }
 
   const townCount = {};
-  recent.forEach(r => { townCount[r.town_name] = (townCount[r.town_name] || 0) + 1; });
+  // 「○区その他」は町名の表にない取引のまとめなので、町の順位には出さない（区全体の集計には含める）
+  recent.forEach(r => { if (!String(r.town_name).endsWith('その他')) townCount[r.town_name] = (townCount[r.town_name] || 0) + 1; });
   const topTowns = Object.entries(townCount).sort((a, b) => b[1] - a[1]).slice(0, 5);
 
   const y = Math.floor((latestQ - 1) / 4), q = ((latestQ - 1) % 4) + 1;

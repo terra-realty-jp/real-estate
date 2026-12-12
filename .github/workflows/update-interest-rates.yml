@@ -13,6 +13,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: dev
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -27,8 +29,8 @@ jobs:
             echo "変更なし"
           else
             git commit -m "data: 金利データを月次更新（$(date +'%Y-%m-%d')）"
-            git pull --rebase origin main
-            git push origin main
+            git pull --rebase origin dev
+            git push origin HEAD:dev
           fi
 
   # 失敗したら必ずメールで知らせる（静かに壊れるのを防ぐ）
