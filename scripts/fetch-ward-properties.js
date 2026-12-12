@@ -112,6 +112,8 @@ function fetchQuarter(cityCode, year, quarter) {
       const chunks = [];
       res.on('data', c => chunks.push(c));
       res.on('end', () => {
+        // 404 はまだ公開されていない四半期（データなし）。それ以外の 200 以外は失敗として止める
+        if (res.statusCode === 404) return resolve({ data: [] });
         if (res.statusCode !== 200) return reject(new Error(`HTTP ${res.statusCode}`));
         const buf = Buffer.concat(chunks);
         const decompress = res.headers['content-encoding'] === 'gzip'
@@ -230,11 +232,13 @@ async function processWard(cityCode) {
   const allRecords = [];
   let unmapped = new Set();
 
-  for (const { year, q } of quarters) {
+  for (const [qi, { year, q }] of quarters.entries()) {
     console.log(`  ${year}年Q${q} 取得中...`);
     try {
       const data = await fetchQuarter(cityCode, year, q);
       const items = data?.data || [];
+      // 直近3四半期より古いのに0件なら、未公開ではなく取得の異常とみなして止める
+      if (!items.length && qi < quarters.length - 3) throw new Error('過去の四半期なのに0件');
       let count = 0;
       for (const item of items) {
         const townRaw = item.DistrictName || item['所在地名称'] || '';
