@@ -112,6 +112,7 @@ function fetchQuarter(cityCode, year, quarter) {
       const chunks = [];
       res.on('data', c => chunks.push(c));
       res.on('end', () => {
+        if (res.statusCode !== 200) return reject(new Error(`HTTP ${res.statusCode}`));
         const buf = Buffer.concat(chunks);
         const decompress = res.headers['content-encoding'] === 'gzip'
           ? cb => zlib.gunzip(buf, cb)
@@ -187,8 +188,9 @@ function parseTradeTime(item) {
 function parseRecord(item, normalizeMap, wardName) {
   // API は英語フィールド名で返す（fetch-inage-properties.js と同じ）
   const districtName = item.DistrictName || item['所在地名称'] || '';
-  const town = normalizeTown(districtName, normalizeMap);
-  if (!town) return null;
+  // 町名の表にない取引も捨てない。「○区その他」として残し、区全体の件数・価格が欠けないようにする（D0-3, 2026-12-12）
+  // 以前は捨てていたため、中央区では住宅系の取引の約75%が DB に入っていなかった（scripts/d0-audit.js で確認）
+  const town = normalizeTown(districtName, normalizeMap) || `${wardName}その他`;
 
   const propType = classifyType(item.Type || item['種類'] || '');
   if (!propType) return null;
@@ -245,8 +247,10 @@ async function processWard(cityCode) {
       }
       console.log(`    → ${count}件 取得`);
     } catch (e) {
-      console.warn(`    → スキップ: ${e.message}`);
+      // 1四半期でも取れなければ、既存データを消す前に止める（欠けたデータで上書きしない）
+      throw new Error(`${year}年Q${q} の取得に失敗: ${e.message}`);
     }
+    await new Promise(r => setTimeout(r, 400));
   }
 
   console.log(`  合計: ${allRecords.length}件 取得`);
@@ -259,6 +263,10 @@ async function processWard(cityCode) {
   console.log(`  既存データ削除中...`);
   const del = await supabaseRequest(`/rest/v1/ward_properties?ward=eq.${encodeURIComponent(ward.name)}`, 'DELETE', null);
   console.log(`  削除: ${del.status}`);
+  if (del.status < 200 || del.status >= 300) {
+    // 消せないまま INSERT すると全件が二重になるので止める
+    throw new Error(`既存データの削除に失敗 (HTTP ${del.status})`);
+  }
 
   // バッチ INSERT (100件ずつ)
   const BATCH = 100;

@@ -97,6 +97,7 @@ function fetchInageQuarter(year, quarter) {
       const chunks = [];
       res.on('data', chunk => chunks.push(chunk));
       res.on('end', () => {
+        if (res.statusCode !== 200) return reject(new Error(`HTTP ${res.statusCode}`));
         const buf = Buffer.concat(chunks);
         const decompress = (res.headers['content-encoding'] === 'gzip')
           ? cb => zlib.gunzip(buf, cb)
@@ -188,7 +189,8 @@ async function fetchInageData(quarters) {
         console.log(`    → データなし (status: ${json.status})`);
       }
     } catch (e) {
-      console.warn(`    [WARN] ${year}Q${q}: ${e.message}`);
+      // 1四半期でも取れなければ、既存データを消す前に止める（欠けたデータで上書きしない）
+      throw new Error(`${year}年Q${q} の取得に失敗: ${e.message}`);
     }
     await new Promise(r => setTimeout(r, 500));
   }
@@ -239,17 +241,11 @@ function transformRecords(rawData, fallbackYear, fallbackQuarter) {
 }
 
 async function deleteExistingQuarters(quarters) {
-  // 処理対象の四半期の既存データを削除（重複INSERT防止）
-  for (const { year, q } of quarters) {
-    const path = `/rest/v1/inage_properties?trade_year=eq.${year}&trade_quarter=eq.${q}`;
-    try {
-      await supabaseRequest(path, 'DELETE', null);
-      console.log(`  削除: ${year}年Q${q} の既存データをクリア`);
-    } catch (e) {
-      console.warn(`  [WARN] DELETE ${year}Q${q}: ${e.message}`);
-    }
-    await new Promise(r => setTimeout(r, 200));
-  }
+  // 稲毛区の既存データをすべて消してから入れ直す（他区と同じ方式）。
+  // 四半期ごとに消すと、取得範囲より古い四半期が残り続けて期間がそろわないため（2026-12-12）。
+  // supabaseRequest は 2xx 以外で reject するので、失敗したら INSERT の前に止まる。
+  await supabaseRequest('/rest/v1/inage_properties?id=not.is.null', 'DELETE', null);
+  console.log(`  削除: 稲毛区の既存データをクリア（${quarters.length}四半期分を入れ直す）`);
 }
 
 async function upsertToSupabase(rows, quarters) {
@@ -257,6 +253,8 @@ async function upsertToSupabase(rows, quarters) {
     console.log('[SKIP] SUPABASE_URL/SUPABASE_SERVICE_KEY が未設定のためSupabase保存をスキップ');
     return;
   }
+  // 取得0件のまま全件削除すると稲毛区のデータが消えるので、消す前に止める
+  if (!rows.length) throw new Error('取得0件のため、既存データを残して終了します');
   // 既存の同期間データを削除してから INSERT（重複防止）
   console.log('\n既存データをクリア中...');
   await deleteExistingQuarters(quarters);
@@ -285,7 +283,7 @@ async function upsertToSupabase(rows, quarters) {
 }
 
 async function main() {
-  const quarters = getRecentQuarters(5); // 直近5四半期（約1年強）を取得
+  const quarters = getRecentQuarters(12); // 直近12四半期。6区で期間をそろえる（D0-3, 2026-12-12。以前は5四半期）
   const fromLabel = `${quarters[0].year}Q${quarters[0].q}`;
   const toLabel   = `${quarters[quarters.length-1].year}Q${quarters[quarters.length-1].q}`;
 
