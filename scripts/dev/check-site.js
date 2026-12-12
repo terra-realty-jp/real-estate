@@ -34,6 +34,8 @@ const BANNED = [
 // 必ずあるべき部品（ページの種類ごと）。2026-11-29 に地図の処理が丸ごと消えた事故の再発防止
 const REQUIRED = [
   [/^[a-z]+\/map\.html$/, [/L\.map\(/, /TOWN_DATA/, /leaflet/i], '地図の処理'],
+  // 法改正の解説（law-radar スキル）は、確認日と国の一次資料へのリンクを必ず載せる
+  [/^[a-z]+\/kaisei[-.]/, [/確認日/, /href="https:\/\/[^"]*\.go\.jp\//], '確認日と一次資料（go.jp）へのリンク'],
 ];
 function checkRequired(rel, html) {
   const errs = [];

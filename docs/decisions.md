@@ -13,6 +13,12 @@
 
 ---
 
+## 2026-12-12 法改正レーダーを始める（稲毛区の制度改正ガイド）
+- **決定**: 法改正の直後に、業者の手法が変わり困った人が検索を始める「すき間」に向けて、稲毛区の所有者向け解説を `inage/kaisei*.html` に置く。別サイトは作らず今のサイトに載せる。収集（`law-scout`）・判定と執筆（本人）・事実確認（`fact-checker`）・コード点検（`reviewer`）を分ける。手順は `.claude/skills/law-radar/`、台帳は `data/law-radar.json`
+- **理由**: アクセスを1つのサイトに集める。全国向けの法改正解説は大手と競合するが、地域に落とした解説は重ならない。書いた本人が事実確認をしない
+- **ルール**: 根拠は国の一次資料（go.jp）のみ。各ページに確認日と一次資料のリンクを必須とし、`check-site.js` で点検する。個別の法的判断・税額・登記代理・鑑定は扱わない
+- **影響**: `inage/kaisei.html`・`inage/kaisei-uketsukecho.html`・`inage/kaisei-jusho-touki.html`・`inage/index.html`・`inage/souzoku.html`・`sitemap.xml`・`scripts/dev/check-site.js`・`.claude/agents/`・`.claude/skills/law-radar/`
+
 ## 2026-12-12 壊れたら気づく仕組み（C-1・C-3）
 - C-1: `scripts/dev/check-site.js` を PR チェックに追加（リンク切れ・onclick 等の未定義関数・載せてはいけない語・地図ページの必須部品）。初回の実行で tools/5 の積算評価カード（関数が未定義で動かない）を発見し修正
 - C-3: `live-check.yml` で毎朝本番の30ページをブラウザで開き、HTTP・JSエラー・地図の描画を確認。問題があれば Issue（直れば自動で閉じる）。通知メールの Secrets がなくても動くよう Issue を使う
