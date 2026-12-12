@@ -7483,3 +7483,9 @@ investor_profiles (id, email, town_interests[], property_types[], budget_max, mi
 - **対象**: CLAUDE.md / docs/* / .claude/skills/* / .claude/agents/reviewer.md / scripts/dev/check.js / scripts/dev/pg-sandbox.sh / scripts/create-schema-snapshot.sql / scripts/generate-db-schema-doc.js / .github/workflows/pr-check.yml / .github/workflows/db-schema-snapshot.yml
 - **施策**: 開発体制（ガイドライン準拠：記憶の外部化・グラウンディング・スキル化・検証ループ）
 - **実装内容**: CLAUDE.md を地図化して docs/ に分割、決定記録を新設。DB 実構成を週1で docs/generated に書き出す仕組み（要 SQL 実行）。定型作業4スキルとレビュー担当エージェント。PR 時の構文・秘密情報チェック
+
+## 2026-12-12 法改正レーダー
+
+- **対象**: inage/kaisei.html / inage/kaisei-uketsukecho.html / inage/kaisei-jusho-touki.html / data/law-radar.json / .claude/agents/law-scout.md / .claude/agents/fact-checker.md / .claude/skills/law-radar/SKILL.md / scripts/dev/check-site.js
+- **施策**: 集客の初動支援（SEO長尾・時期で勝てる記事）
+- **実装内容**: 法改正レーダーの体制（収集・事実確認エージェント、手順スキル、台帳）を追加。最初の2本として、登記受付帳の改正（2026-10-01）と住所変更登記の義務化（2026-04-01）の解説、制度改正ガイドの一覧を作成。稲毛区トップと相続ガイドから導線、サイトマップに追加。改正ページに確認日と go.jp へのリンクがないと check-site.js がエラーにする
