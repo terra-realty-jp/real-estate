@@ -7489,3 +7489,9 @@ investor_profiles (id, email, town_interests[], property_types[], budget_max, mi
 - **対象**: inage/kaisei.html / inage/kaisei-uketsukecho.html / inage/kaisei-jusho-touki.html / data/law-radar.json / .claude/agents/law-scout.md / .claude/agents/fact-checker.md / .claude/skills/law-radar/SKILL.md / scripts/dev/check-site.js
 - **施策**: 集客の初動支援（SEO長尾・時期で勝てる記事）
 - **実装内容**: 法改正レーダーの体制（収集・事実確認エージェント、手順スキル、台帳）を追加。最初の2本として、登記受付帳の改正（2026-10-01）と住所変更登記の義務化（2026-04-01）の解説、制度改正ガイドの一覧を作成。稲毛区トップと相続ガイドから導線、サイトマップに追加。改正ページに確認日と go.jp へのリンクがないと check-site.js がエラーにする
+
+## 2026-12-12 法改正レーダー（定例）
+
+- **対象**: inage/kaisei-souzoku-touki-2027.html（新規）/ inage/kaisei.html / sitemap.xml / data/law-radar.json
+- **施策**: 集客の初動支援（期限が近い改正の解説）
+- **実装内容**: 2024年4月より前の相続の相続登記の期限（2027-03-31）を、相続人申告登記（申し出た相続人の義務だけが済む点を明記）と所有不動産記録証明（2026-02-02開始）とあわせて解説。台帳に候補10件を追加（記事化1件、ほかは watch）。区分所有法の決議要件は資料を追加したが原本の表で未照合のため watch のまま。fact-checker 合格・reviewer 要修正なし
