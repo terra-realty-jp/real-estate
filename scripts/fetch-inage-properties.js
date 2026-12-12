@@ -97,6 +97,8 @@ function fetchInageQuarter(year, quarter) {
       const chunks = [];
       res.on('data', chunk => chunks.push(chunk));
       res.on('end', () => {
+        // 404 はまだ公開されていない四半期（データなし）。それ以外の 200 以外は失敗として止める
+        if (res.statusCode === 404) return resolve({ data: [] });
         if (res.statusCode !== 200) return reject(new Error(`HTTP ${res.statusCode}`));
         const buf = Buffer.concat(chunks);
         const decompress = (res.headers['content-encoding'] === 'gzip')
@@ -178,7 +180,7 @@ function normalizeTown(districtName) {
 async function fetchInageData(quarters) {
   const allRecords = [];
 
-  for (const { year, q } of quarters) {
+  for (const [qi, { year, q }] of quarters.entries()) {
     console.log(`  取得中: ${year}年第${q}四半期 ...`);
     try {
       const json = await fetchInageQuarter(year, q);
@@ -186,6 +188,8 @@ async function fetchInageData(quarters) {
         allRecords.push(...json.data);
         console.log(`    → ${json.data.length}件取得`);
       } else {
+        // 直近3四半期より古いのに0件なら、未公開ではなく取得の異常とみなして止める
+        if (qi < quarters.length - 3) throw new Error('過去の四半期なのに0件');
         console.log(`    → データなし (status: ${json.status})`);
       }
     } catch (e) {
