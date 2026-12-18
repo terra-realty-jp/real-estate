@@ -29,6 +29,7 @@ const BANNED = [
   [/千葉市空き家バンク/, '確認できない千葉市の制度'],
   [/3年10[ヶか]月以内[^。]{0,20}(3,000万|空き家特例)/, '空き家特例の期限の誤り（3年10か月は取得費加算の期限）'],
   [/スタッフ回答/, '実在しない回答者の表示'],
+  [/届け出られた|届出された実際の取引/, '取引価格の説明の誤り（国交省の取引価格は購入者へのアンケートをもとに公表されたもの）'],
 ];
 
 // 必ずあるべき部品（ページの種類ごと）。2026-11-29 に地図の処理が丸ごと消えた事故の再発防止
@@ -39,6 +40,12 @@ const REQUIRED = [
 ];
 function checkRequired(rel, html) {
   const errs = [];
+  // 国交省 API のデータを使うページには、利用規約第7条のクレジット文が必要（W2, 2026-12-19）
+  const body = html.replace(/<script[\s\S]*?<\/script>/gi, '');
+  if (!/noindex/.test(html) && /(国土交通省|国交省|不動産情報ライブラリ)/.test(body) && /取引/.test(body)
+      && !body.includes('このサービスは、国土交通省の不動産情報ライブラリのAPI機能を使用していますが')) {
+    errs.push('国交省 API の利用規約第7条のクレジット文がない');
+  }
   for (const [fre, parts, label] of REQUIRED) {
     if (!fre.test(rel)) continue;
     for (const p of parts) if (!p.test(html)) errs.push(`必須の部品がない（${label}）: ${p}`);
