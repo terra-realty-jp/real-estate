@@ -190,10 +190,6 @@ function buildHtml(subscriber, priceData, qaList) {
 
     <!-- CTA -->
     <div style="background:#f4f1eb;border-radius:10px;padding:20px;text-align:center;margin-bottom:16px">
-      <div style="font-size:15px;font-weight:700;color:#1a1917;margin-bottom:8px">「うちの物件、今いくら？」</div>
-      <div style="font-size:13px;color:#666;margin-bottom:16px;line-height:1.7">上記の相場データを使ってAI概算査定が無料でできます。<br>稲毛区専門スタッフへの相談も承ります。</div>
-      <a href="${SITE_URL}/tools/1-ai-satei.html" style="display:inline-block;background:#c9a84c;color:#000;border-radius:8px;padding:12px 28px;font-size:14px;font-weight:700;text-decoration:none;margin-bottom:10px">AI査定を試す（無料）</a>
-      <br>
       <a href="${SITE_URL}/inage/map.html" style="display:inline-block;background:transparent;color:#c9a84c;border:1px solid #c9a84c;border-radius:8px;padding:10px 24px;font-size:13px;font-weight:600;text-decoration:none">相場マップを見る</a>
     </div>
   </div>
