@@ -25,6 +25,8 @@ PAGES += [f'tools/{n}' for n in ['1-ai-satei.html', '2-akiya-hunter.html', '3-ow
 for w in WARDS:
     PAGES += [f'{w}/index.html', f'{w}/map.html', f'{w}/qa.html']
 PAGES += ['inage/akiya-guide.html', 'midori/area-heta.html', 'hanami/area-kotehashi.html']
+if os.environ.get('PAGES'):  # 点検するページを指定する（PR の描画点検・検出テスト用）
+    PAGES = [p for p in os.environ['PAGES'].split(',') if p]
 
 # 外部サービス側の一時的な失敗は、サイトの壊れではないので数えない
 IGNORE = ['googletagmanager', 'gtag', 'Failed to fetch', 'NetworkError', 'Load failed', 'supabase']
@@ -43,6 +45,8 @@ async def check(browser, path):
         if path.endswith('/map.html'):
             if await page.locator('.leaflet-container').count() == 0:
                 problems.append('地図が描かれていない')
+            if await page.locator('#priceTableBody tr').count() == 0:
+                problems.append('地図の価格表が空')
     except Exception as e:  # noqa: BLE001
         problems.append(f'開けない: {str(e).splitlines()[0][:150]}')
     for e in errors:

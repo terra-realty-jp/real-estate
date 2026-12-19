@@ -29,6 +29,7 @@ const BANNED = [
   [/千葉市空き家バンク/, '確認できない千葉市の制度'],
   [/3年10[ヶか]月以内[^。]{0,20}(3,000万|空き家特例)/, '空き家特例の期限の誤り（3年10か月は取得費加算の期限）'],
   [/スタッフ回答/, '実在しない回答者の表示'],
+  [/無料相談(する|はこちら|を申し込|フォーム|受付)|TERRA[^。<]{0,20}無料相談|当サイトの無料相談/, '終了した相談受付への誘導（無料相談）'],
   [/(国土交通省|国交省)に届け?出られ|届け?出(られ)?た[^。]{0,15}取引価格/, '取引価格の説明の誤り（国交省の取引価格は購入者へのアンケートをもとに公表されたもの）'],
 ];
 
@@ -50,6 +51,85 @@ function checkRequired(rel, html) {
   for (const [fre, parts, label] of REQUIRED) {
     if (!fre.test(rel)) continue;
     for (const p of parts) if (!p.test(html)) errs.push(`必須の部品がない（${label}）: ${p}`);
+  }
+  return errs;
+}
+
+// 区ごとに地図へ載せてよい町（国土数値情報の町丁ポリゴン名 ＋ 取得スクリプトの正規化先）
+// 別の区の町が地図に混ざる誤り（例: 幕張本郷を美浜区に置く）を止める
+let WARD_TOWNS = null;
+function wardTowns() {
+  if (WARD_TOWNS) return WARD_TOWNS;
+  WARD_TOWNS = {};
+  const codes = { chuo: '12101', hanami: '12102', wakaba: '12104', midori: '12105', mihama: '12106' };
+  let wardMod = null, inageMod = null;
+  try { wardMod = require(path.join(ROOT, 'scripts/fetch-ward-properties.js')); } catch (e) {}
+  try { inageMod = require(path.join(ROOT, 'scripts/fetch-inage-properties.js')); } catch (e) {}
+  for (const w of ['inage', 'chuo', 'hanami', 'wakaba', 'midori', 'mihama']) {
+    const set = new Set();
+    try { JSON.parse(fs.readFileSync(path.join(ROOT, `data/${w}-geojson.json`), 'utf8')).features.forEach(f => set.add(f.properties.name)); } catch (e) {}
+    if (w === 'inage' && inageMod) Object.values(inageMod.TOWN_NORMALIZE).forEach(v => set.add(v));
+    if (w !== 'inage' && wardMod && wardMod.WARDS[codes[w]]) Object.values(wardMod.WARDS[codes[w]].normalize).forEach(v => set.add(v));
+    WARD_TOWNS[w] = set;
+  }
+  return WARD_TOWNS;
+}
+
+// DB にある表（docs/generated/db-schema.md）。.from('表名') の誤りを止める
+let DB_TABLES = null;
+function dbTables() {
+  if (DB_TABLES) return DB_TABLES;
+  DB_TABLES = new Set();
+  try { (fs.readFileSync(path.join(ROOT, 'docs/generated/db-schema.md'), 'utf8').match(/^### `([a-z_]+)`/gm) || []).forEach(l => DB_TABLES.add(l.replace(/^### `|`$/g, ''))); } catch (e) {}
+  return DB_TABLES;
+}
+
+function checkData(rel, html) {
+  const errs = [];
+  // 1. 地図の町が、その区の町か
+  const m = rel.match(/^([a-z]+)\/map\.html$/);
+  if (m && wardTowns()[m[1]] && wardTowns()[m[1]].size) {
+    const i = html.indexOf('TOWN_DATA = ['), j = html.indexOf('\n];', i);
+    if (i >= 0 && j > i) {
+      for (const t of (html.slice(i, j).match(/\bname: '([^']+)'/g) || []).map(x => x.slice(7, -1))) {
+        if (!wardTowns()[m[1]].has(t)) errs.push(`別の区の町、または町名の表にない町が地図にある: ${t}`);
+      }
+    }
+  }
+  // 2. 表名（ページが読み込む自前の .js も含める）
+  if (dbTables().size) {
+    let code = html;
+    for (const src of (html.match(/<script[^>]+src="([^"]+)"/g) || []).map(x => x.match(/src="([^"]+)"/)[1])) {
+      if (/^https?:|^\/\//.test(src)) continue;
+      const p = path.join(ROOT, path.dirname(rel), src.split('?')[0]);
+      if (fs.existsSync(p)) code += fs.readFileSync(p, 'utf8');
+    }
+    for (const x of new Set(code.match(/\.from\('([a-z_]+)'\)/g) || [])) {
+      const t = x.slice(7, -2);
+      if (!dbTables().has(t)) errs.push(`DB にない表を読んでいる: ${t}`);
+    }
+  }
+  // 4. fetch('…') で読むサイト内のデータファイルがあるか（JS の中の読み込み先はリンク検査に出ない）
+  for (const x of (html.match(/fetch\(\s*'([^']+)'\s*[,)]/g) || [])) {
+    const u = x.match(/'([^']+)'/)[1].split('?')[0];
+    if (/^https?:|^\/\//.test(u)) continue;
+    const p = u.startsWith('/real-estate/') ? path.join(ROOT, u.slice(13)) : path.join(ROOT, path.dirname(rel), u);
+    if (!fs.existsSync(p)) errs.push(`fetch の読み込み先がない: ${u}`);
+  }
+  // 5. 地図の町の座標が千葉市の範囲にあるか（緯度と経度の取り違え・桁の誤り）
+  if (m) {
+    const i = html.indexOf('TOWN_DATA = ['), j = html.indexOf('\n];', i);
+    if (i >= 0 && j > i) {
+      for (const c of (html.slice(i, j).match(/lat:\s*[-\d.]+,\s*lng:\s*[-\d.]+/g) || [])) {
+        const [lat, lng] = c.match(/[-\d.]+/g).map(Number);
+        if (!(lat > 35.45 && lat < 35.8 && lng > 139.95 && lng < 140.35)) errs.push(`地図の町の座標が千葉市の外: ${c}`);
+      }
+    }
+  }
+  // 3. 国交省のデータを「成約価格」と呼ばない（取引価格は購入者へのアンケートをもとにした価格で、成約価格ではない）
+  //    honne.html は、レインズの成約価格と売出価格の違いを説明するページなので対象外
+  if (rel !== 'honne.html' && /(国土交通省|国交省|不動産情報ライブラリ|取引データ|当マップ|当サイト)[^。<]{0,30}成約価格|成約価格[^。<]{0,30}(国土交通省|国交省|不動産情報ライブラリ)/.test(html)) {
+    errs.push('国交省の取引価格のページに「成約価格」がある');
   }
   return errs;
 }
@@ -148,7 +228,7 @@ const files = targets(process.argv.slice(2));
 let bad = 0;
 for (const rel of files) {
   const html = fs.readFileSync(path.join(ROOT, rel), 'utf8');
-  const errs = [...checkLinks(rel, html), ...checkHandlers(rel, html), ...checkBanned(html), ...checkRequired(rel, html)];
+  const errs = [...checkLinks(rel, html), ...checkHandlers(rel, html), ...checkBanned(html), ...checkRequired(rel, html), ...checkData(rel, html)];
   if (errs.length) {
     bad++;
     console.log(`✗ ${rel}`);
