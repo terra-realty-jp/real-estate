@@ -1,0 +1,33 @@
+name: E5c 建築年で分けた幅の足切り（読み取りのみ）
+
+# strategy experiments.md#E5c。DB には書き込まない。
+# mode=remarks は価格を見ずに Remarks（取引の事情）の種類だけを出す。mode=full で判定する。
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'remarks または full'
+        required: true
+        default: 'remarks'
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: 実行
+        env:
+          MLIT_API_KEY: ${{ secrets.MLIT_API_KEY }}
+          MODE: ${{ inputs.mode }}
+        run: node scripts/e5c-width.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e5c-width-${{ inputs.mode }}
+          path: e5c-width.md
