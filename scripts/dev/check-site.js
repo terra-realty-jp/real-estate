@@ -96,11 +96,34 @@ function checkData(rel, html) {
       }
     }
   }
-  // 2. 表名
+  // 2. 表名（ページが読み込む自前の .js も含める）
   if (dbTables().size) {
-    for (const x of (html.match(/\.from\('([a-z_]+)'\)/g) || [])) {
+    let code = html;
+    for (const src of (html.match(/<script[^>]+src="([^"]+)"/g) || []).map(x => x.match(/src="([^"]+)"/)[1])) {
+      if (/^https?:|^\/\//.test(src)) continue;
+      const p = path.join(ROOT, path.dirname(rel), src.split('?')[0]);
+      if (fs.existsSync(p)) code += fs.readFileSync(p, 'utf8');
+    }
+    for (const x of new Set(code.match(/\.from\('([a-z_]+)'\)/g) || [])) {
       const t = x.slice(7, -2);
       if (!dbTables().has(t)) errs.push(`DB にない表を読んでいる: ${t}`);
+    }
+  }
+  // 4. fetch('…') で読むサイト内のデータファイルがあるか（JS の中の読み込み先はリンク検査に出ない）
+  for (const x of (html.match(/fetch\(\s*'([^']+)'\s*[,)]/g) || [])) {
+    const u = x.match(/'([^']+)'/)[1].split('?')[0];
+    if (/^https?:|^\/\//.test(u)) continue;
+    const p = u.startsWith('/real-estate/') ? path.join(ROOT, u.slice(13)) : path.join(ROOT, path.dirname(rel), u);
+    if (!fs.existsSync(p)) errs.push(`fetch の読み込み先がない: ${u}`);
+  }
+  // 5. 地図の町の座標が千葉市の範囲にあるか（緯度と経度の取り違え・桁の誤り）
+  if (m) {
+    const i = html.indexOf('TOWN_DATA = ['), j = html.indexOf('\n];', i);
+    if (i >= 0 && j > i) {
+      for (const c of (html.slice(i, j).match(/lat:\s*[-\d.]+,\s*lng:\s*[-\d.]+/g) || [])) {
+        const [lat, lng] = c.match(/[-\d.]+/g).map(Number);
+        if (!(lat > 35.45 && lat < 35.8 && lng > 139.95 && lng < 140.35)) errs.push(`地図の町の座標が千葉市の外: ${c}`);
+      }
     }
   }
   // 3. 国交省のデータを「成約価格」と呼ばない（取引価格は購入者へのアンケートをもとにした価格で、成約価格ではない）
