@@ -36,6 +36,9 @@ async def check(browser, path):
     page = await browser.new_page(viewport={'width': 390, 'height': 844})
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e).split('\n')[0]))
+    logs = []
+    page.on('console', lambda m: logs.append(m.text[:160]) if ('Supabase' in m.text or 'supabase' in m.text) else None)
+    page.on('requestfailed', lambda r: logs.append('requestfailed ' + r.url[:100]) if 'supabase' in r.url else None)
     problems = []
     try:
         resp = await page.goto(BASE + path, wait_until='load', timeout=45000)
@@ -49,7 +52,7 @@ async def check(browser, path):
             try:
                 await page.wait_for_selector('#priceTableBody tr', timeout=15000)
             except Exception:  # noqa: BLE001
-                problems.append('地図の価格表が空（データを読み込めていない）')
+                problems.append('地図の価格表が空（データを読み込めていない）' + (' / ' + ' | '.join(logs[:3]) if logs else ''))
     except Exception as e:  # noqa: BLE001
         problems.append(f'開けない: {str(e).splitlines()[0][:150]}')
     for e in errors:
