@@ -415,6 +415,19 @@ function filterCards() {
     var showTown = !currentTownFilter || town === currentTownFilter;
     card.style.display = (showCat && showTown) ? '' : 'none';
   });
+  // 該当なしのときは、そう表示する（地図の町名で開いた場合など）
+  var shown = Array.prototype.some.call(document.querySelectorAll('.qa-card'), function(c) { return c.style.display !== 'none'; });
+  var empty = document.getElementById('qa-empty');
+  if (!empty) {
+    empty = document.createElement('p'); empty.id = 'qa-empty';
+    empty.style.cssText = 'font-size:13px;color:var(--text-muted);padding:16px 0';
+    var first = document.querySelector('.qa-card');
+    if (first && first.parentNode) first.parentNode.insertBefore(empty, first);
+  }
+  if (empty) {
+    empty.style.display = shown ? 'none' : '';
+    empty.innerHTML = shown ? '' : 'この条件の質問の例はまだありません。<a href="qa.html">すべての質問を見る</a>';
+  }
 }
 
 function submitQuestion() {

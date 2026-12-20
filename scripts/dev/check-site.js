@@ -248,7 +248,7 @@ function checkUnsourcedNumbers(rel, html) {
   const errs = [];
   // 町の価格を手で書かない（地図と各ページの表は国交省データから自動で出す。2026-12-20）
   if (!rel.startsWith('reports/') && !/\/map\.html$/.test(rel)) {
-    const HAND = /(?:㎡単価|坪単価|地価目安)[^。]{0,12}?\d|\d[\d,]*\s*円\/㎡|\d[\d,.]*\s*万円?\/(?:㎡|坪)/;
+    const HAND = /(?:㎡単価|坪単価|地価目安)[^。]{0,12}?\d|\d[\d,]*\s*円\/㎡|\d[\d,.]*\s*万円?\/(?:㎡|坪)|坪\s*\d[\d.]*\s*万円/;
     const m = t.match(HAND);
     if (m) errs.push(`手書きの町の価格（国交省データの自動表示にする）: 「${m[0]}」`);
   }
@@ -257,6 +257,10 @@ function checkUnsourcedNumbers(rel, html) {
     const m = t.match(/\d[\d,.]*\s*[〜~～]\s*\d[\d,.]*\s*(?:万円|万|円|週間|ヶ月|か月|カ月|坪|%|件|倍)/);
     if (m) errs.push(`Q&Aの例に根拠のない数字: 「${m[0]}」`);
   }
+  // 一括削除で中身が空になった見出し・要素（2026-12-20 のレビューで多数見つかった）
+  const EMPTY = /<div class="(?:faq-q|faq-a|fail-title|stat-label|stat-val|qa-row-sub|rel-sub|area-name)"[^>]*>\s*<\/div>|<span class="hero-chip">\s*<\/span>|】(?:\\n){3,}/;
+  const em = html.match(EMPTY);
+  if (em) errs.push(`中身が空の要素: 「${em[0].slice(0, 60)}」`);
   for (const sent of t.split('。')) {
     if (NEAR.test(sent) && !ALLOW.test(sent)) {
       errs.push(`根拠のない家賃・利回りの目安（当サイトに家賃の統計はない）: 「${sent.trim().slice(0, 70)}」`);

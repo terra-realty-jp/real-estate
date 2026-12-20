@@ -22,11 +22,12 @@
   if (!client || !towns.length) { msg('データを読み込めませんでした。時間をおいて開き直すか、<a href="map.html">相場マップ</a>をご覧ください。'); return; }
 
   var table = ward === '稲毛区' ? 'inage_properties' : 'ward_properties';
-  var q = client.from(table).select('town_name,property_type,price_per_sqm,trade_year,trade_quarter').in('town_name', towns).limit(1000);
+  var q = client.from(table).select('town_name,property_type,price_per_sqm,trade_year,trade_quarter').in('town_name', towns).order('trade_year', { ascending: false }).order('trade_quarter', { ascending: false }).limit(1000);
   if (table === 'ward_properties') q = q.eq('ward', ward);
   q.then(function (res) {
     if (res.error) { msg('データを読み込めませんでした。時間をおいて開き直してください。'); return; }
     var rows = res.data || [];
+    var capped = rows.length >= 1000; // 上限に達したら、古い期間が欠けていることを注記する
     if (!rows.length) {
       msg('国土交通省の取引データに、「' + esc(towns[0]) + '」の名前の町の取引は見つかりませんでした（駅名や地域の呼び名で、町名と違う場合があります）。近くの町の取引は<a href="map.html">相場マップ</a>で確認できます。');
       return;
@@ -52,7 +53,7 @@
       });
       html += '</table>';
     });
-    html += '<p class="area-live-note">国土交通省が購入者へのアンケートをもとに公表している取引価格を、当サイトが町ごとに集計した値です。町名は国土交通省のデータの町名（丁目は除く）で、別の町の取引は含めていません。実際の価格は、広さ・築年数・道路との接し方・建物の状態などで大きく変わります。</p>';
+    html += '<p class="area-live-note">国土交通省が購入者へのアンケートをもとに公表している取引価格を、当サイトが町ごとに集計した値です。町名は国土交通省のデータの町名（丁目は除く）で、別の町の取引は含めていません。中央値は、その種別の取引が3件以上あるときだけ表示します（相場マップは、直近2四半期に2件以上あるときの値です）。' + (capped ? '件数が多いため、新しい取引から1,000件までで集計しています。' : '') + '実際の価格は、広さ・築年数・道路との接し方・建物の状態などで大きく変わります。</p>';
     el.innerHTML = html;
   }, function () { msg('データを読み込めませんでした。時間をおいて開き直してください。'); });
 })();
