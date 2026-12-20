@@ -281,5 +281,13 @@ for (const rel of files) {
     errs.forEach(e => console.log(`    ${e}`));
   }
 }
+// Q&A の例は data/qa-seed.json から差し替えて表示するので、同じ規則で点検する（2026-12-20）
+try {
+  const seed = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/qa-seed.json'), 'utf8'));
+  const txt = seed.map(q => [q.answer || ''].concat((q.qa_answers || []).map(a => a.body || '')).join('。')).join('。');
+  const html = '<div>' + txt.replace(/</g, '＜') + '</div>';
+  const errs = [...checkBanned(html, 'data/qa-seed.json'), ...checkUnsourcedNumbers('qa.html', html)];
+  if (errs.length) { bad++; console.log('✗ data/qa-seed.json'); errs.forEach(e => console.log(`    ${e}`)); }
+} catch (e) { bad++; console.log('✗ data/qa-seed.json を読めません: ' + e.message); }
 console.log(`点検 ${files.length} ページ / 問題あり ${bad} ページ`);
 process.exit(bad ? 1 : 0);
