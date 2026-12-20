@@ -18,7 +18,7 @@ const path = require('path');
 const { execSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SKIP = [/^node_modules\//, /^\.preview\//, /^docs\//, /^marketing\//, /^reports\//, /^tools\/manual-/, /^assets\/flyer\//];
+const SKIP = [/^node_modules\//, /^\.preview\//, /^docs\//, /^marketing\//, /^tools\/manual-/, /^assets\/flyer\//];
 
 // 載せてはいけない語（正規表現, 理由）
 const BANNED = [
@@ -32,7 +32,7 @@ const BANNED = [
   [/無料相談(する|はこちら|を申し込|フォーム|受付)|TERRA[^。<]{0,20}無料相談|当サイトの無料相談/, '終了した相談受付への誘導（無料相談）'],
   [/(国土交通省|国交省)に届け?出られ|届け?出(られ)?た[^。]{0,15}取引価格/, '取引価格の説明の誤り（国交省の取引価格は購入者へのアンケートをもとに公表されたもの）'],
   [/稲毛本町/, '実在しない町名（稲毛区の町名は「稲毛」1〜3丁目。2026-12-20 に訂正）'],
-  [/実際に売れた価格|実際に売れた額/, '取引価格の言い過ぎ（国交省の取引価格はアンケートをもとにした価格で、成約価格そのものではない）'],
+  [/実際に売れた価格|実際に売れた額|本当に売れる価格/, '取引価格の言い過ぎ（国交省の取引価格はアンケートをもとにした価格で、成約価格そのものではない）'],
   [/リアルタイム(表示|更新|で反映)/, '言い過ぎ（データは四半期ごとの公表を取り込んでいる）'],
   [/利回り目安[^。<"]{0,40}\d+(?:\.\d+)?\s*[〜~～-]\s*\d+(?:\.\d+)?\s*%|\d+(?:\.\d+)?\s*[〜~～-]\s*\d+(?:\.\d+)?\s*%[^。<"]{0,10}(?:の|が)?利回り目安/, '根拠のない利回りの目安（当サイトに家賃の統計はない）'],
 ];
@@ -218,10 +218,11 @@ function hasOwnerName(html) {
   return false;
 }
 
-function checkBanned(html) {
+function checkBanned(html, rel = '') {
   const errs = [];
   if (hasOwnerName(html)) errs.push('載せてはいけない語（運営者の実名）');
   for (const [re, why] of BANNED) {
+    if (rel === 'inage/area-inagecho.html' && re.source === '稲毛本町') continue; // 終了の案内で誤りを説明している
     const m = html.match(re);
     if (m) errs.push(`載せてはいけない語（${why}）: 「${m[0]}」`);
   }
@@ -232,14 +233,22 @@ function checkBanned(html) {
 // タグを外した本文で、「利回り」「賃料」の近くに幅のある数字があれば止める。計算ツール（tools/）は対象外。
 function checkUnsourcedNumbers(rel, html) {
   if (rel.startsWith('tools/')) return [];
-  const text = html.replace(/<script[^>]*type="application\/ld\+json"[^>]*>/g, ' ').replace(/<\/(tr|li|p|div|h\d)>/g, '。').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-  const RANGE = String.raw`\d+(?:\.\d+)?\s*[〜~～]\s*\d+(?:\.\d+)?`;
-  const rules = [
-    [new RegExp(`利回り[^。]{0,40}?${RANGE}\\s*%|${RANGE}\\s*%[^。]{0,25}?利回り`), '根拠のない利回りの目安（当サイトに家賃の統計はない）'],
-    [new RegExp(`(?:賃料|家賃)(?:相場|目安)[^。]{0,40}?${RANGE}\\s*万円`), '根拠のない賃料の目安（当サイトに家賃の統計はない）'],
-  ];
+  const z2h = t => t.replace(/[０-９．]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+  // 表は1つのかたまり（見出しと数字が別の行でも同じ文として見る）
+  let t = html.replace(/<table[\s\S]*?<\/table>/g, m => m.replace(/<[^>]+>/g, ' ') + '。');
+  t = t.replace(/<\/(p|li|div|h\d|dd|dt)>/g, '。').replace(/<[^>]+>/g, ' ');
+  t = z2h(t).replace(/\\n/g, '。').replace(/\s+/g, ' ');
+  const RANGE = /\d+(?:\.\d+)?\s*[〜~～]\s*\d+(?:\.\d+)?\s*(?:万|%)/;
+  const KEY = /家賃|賃料|利回り|表面/;
+  const NEAR = new RegExp(`(?:${KEY.source})[^。]{0,25}?${RANGE.source}|${RANGE.source}[^。]{0,8}?(?:の家賃|の賃料|の利回り|の家賃収入|の賃料収入|の収入|が見込め)|(?:LDK|DK|K|R)\\b[^。]{0,6}?(?:月\\s*)?\\d{1,2}(?:\\.\\d+)?\\s*[〜~～]\\s*\\d{1,2}(?:\\.\\d+)?\\s*万`);
+  const ALLOW = /(?:賃料|家賃)の\s*\d+(?:\.\d+)?\s*[〜~～]\s*\d+(?:\.\d+)?\s*%|管理委託|仲介手数料|管理料/;
   const errs = [];
-  for (const [re, why] of rules) { const m = text.match(re); if (m) errs.push(`${why}: 「${m[0].slice(0, 60)}」`); }
+  for (const sent of t.split('。')) {
+    if (NEAR.test(sent) && !ALLOW.test(sent)) {
+      errs.push(`根拠のない家賃・利回りの目安（当サイトに家賃の統計はない）: 「${sent.trim().slice(0, 70)}」`);
+      if (errs.length >= 3) break;
+    }
+  }
   return errs;
 }
 
@@ -247,7 +256,7 @@ const files = targets(process.argv.slice(2));
 let bad = 0;
 for (const rel of files) {
   const html = fs.readFileSync(path.join(ROOT, rel), 'utf8');
-  const errs = [...checkLinks(rel, html), ...checkHandlers(rel, html), ...checkBanned(html), ...checkUnsourcedNumbers(rel, html), ...checkRequired(rel, html), ...checkData(rel, html)];
+  const errs = [...checkLinks(rel, html), ...checkHandlers(rel, html), ...checkBanned(html, rel), ...checkUnsourcedNumbers(rel, html), ...checkRequired(rel, html), ...checkData(rel, html)];
   if (errs.length) {
     bad++;
     console.log(`✗ ${rel}`);

@@ -359,7 +359,7 @@
   <p>中央区の町丁目別の<strong>取引価格（㎡単価）</strong>を地図で確認できます。色が価格水準、ラベルが坪単価です。</p>
   <div style="background:rgba(192,82,43,0.06);border:1px solid rgba(192,82,43,0.28);border-radius:10px;padding:12px 14px;margin:10px 0 2px;font-size:12.5px;line-height:1.75;color:#5a4a42">
     <strong style="color:#c0522b">💡 これは「希望価格」ではなく「取引価格」です</strong><br>
-    ポータルサイトに出ているのは売主の<strong>希望（売出）価格</strong>。中古はそれより<strong>低く成約する</strong>のが一般的です。このマップは国土交通省の<strong>実際の取引価格</strong>なので、<strong>「本当に売れる価格」の目安</strong>になります。
+    ポータルサイトに出ているのは売主の<strong>希望（売出）価格</strong>です。このマップは、国土交通省が購入者へのアンケートをもとに公表している<strong>取引価格</strong>を使っています。
   </div>
   <div class="data-badge">
     <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
@@ -574,7 +574,6 @@ var TOWN_DATA = [
     trend: 'up', trendLabel: '↑ 上昇',
     trades: 28,
     types: { house: 180000, mansion: 220000, land: 160000 },
-    yieldRange: '4.0〜5.5%', yieldMin: 4.0,
     note: '千葉駅至近の行政・商業中枢。マンション需要が高く区内最高価格帯。官公庁街に近い。'
   },
   {
@@ -584,7 +583,6 @@ var TOWN_DATA = [
     trend: 'up', trendLabel: '↑ 上昇',
     trades: 16,
     types: { house: 170000, mansion: 205000, land: 165000 },
-    yieldRange: '4.0〜5.5%', yieldMin: 4.0,
     note: '千葉駅前の繁華街・商業地。区内屈指の地価。投資用ワンルーム・店舗需要が中心。'
   },
   {
@@ -594,7 +592,6 @@ var TOWN_DATA = [
     trend: 'flat', trendLabel: '→ 横ばい',
     trades: 14,
     types: { house: 158000, mansion: 178000, land: 150000 },
-    yieldRange: '4.5〜6.0%', yieldMin: 4.5,
     note: '本千葉・葭川公園エリア。市場・問屋町を含む商住混在地。千葉中央駅徒歩圏で利便性が高い。'
   },
   {
@@ -604,7 +601,6 @@ var TOWN_DATA = [
     trend: 'flat', trendLabel: '→ 横ばい',
     trades: 12,
     types: { house: 140000, mansion: 125000, land: 105000 },
-    yieldRange: '5.5〜6.5%', yieldMin: 5.5,
     note: '千葉駅北口エリア。ビジネス・住宅混在。駅近で賃貸需要が底堅い。'
   },
   {
@@ -614,7 +610,6 @@ var TOWN_DATA = [
     trend: 'flat', trendLabel: '→ 横ばい',
     trades: 13,
     types: { house: 142000, mansion: 138000, land: 120000 },
-    yieldRange: '5.5〜6.5%', yieldMin: 5.5,
     note: '千葉駅北側の閑静な住宅地。戸建て中心で落ち着いた住環境。'
   },
   {
@@ -624,7 +619,6 @@ var TOWN_DATA = [
     trend: 'flat', trendLabel: '→ 横ばい',
     trades: 18,
     types: { house: 150000, mansion: 135000, land: 115000 },
-    yieldRange: '5.5〜7.0%', yieldMin: 5.5,
     note: '東千葉・千葉公園東側。住宅地と商業施設が混在。一戸建て中心。'
   },
   {
@@ -634,7 +628,6 @@ var TOWN_DATA = [
     trend: 'up', trendLabel: '↑ 上昇',
     trades: 32,
     types: { house: 160000, mansion: 140000, land: 120000 },
-    yieldRange: '5.0〜7.0%', yieldMin: 5.0,
     note: 'JR内房・外房・京葉線3路線が利用可。フクダ電子アリーナ・大型商業施設。区内で流動性が高い。'
   },
   {
@@ -644,7 +637,6 @@ var TOWN_DATA = [
     trend: 'flat', trendLabel: '→ 横ばい',
     trades: 11,
     types: { house: 135000, mansion: 122000, land: 100000 },
-    yieldRange: '5.5〜7.0%', yieldMin: 5.5,
     note: '蘇我駅北側の住宅地。生活利便性が高く手頃な価格帯で実需が中心。'
   },
   {
@@ -654,7 +646,6 @@ var TOWN_DATA = [
     trend: 'flat', trendLabel: '→ 横ばい',
     trades: 9,
     types: { house: 130000, mansion: null, land: 98000 },
-    yieldRange: '6.0〜7.5%', yieldMin: 6.0,
     note: '中央区東部の住宅地。戸建て中心で比較的手頃。落ち着いた住環境。'
   }
 ];
@@ -1100,7 +1091,6 @@ function buildPopupHtml(d, price) {
   var mailBody = encodeURIComponent('【' + d.name + ' 物件査定希望】\n\nエリア：' + d.name + '\n物件種別：\n面積（㎡）：\n築年数：\nご相談内容：');
   var metaParts = [];
   if (d.trades) metaParts.push('取引' + d.trades + '件');
-  
   var nm = d.name.replace(/'/g, "\\'");
   return '<div class="popup-town">' + d.name + '<span class="popup-trendtag">' + (d.trendLabel || '') + '</span></div>'
     + '<div class="popup-price">' + Math.round(price/10000).toLocaleString() + '<span class="popup-unit">万円/㎡</span><span class="popup-tsubo">坪' + tsubo + '万</span></div>'
@@ -1392,7 +1382,6 @@ function getTableSortVal(d, col) {
   if (col === 'mansion') return d.types.mansion || 0;
   if (col === 'land') return d.types.land || 0;
   if (col === 'trend') return d.trend === 'up' ? 2 : d.trend === 'flat' ? 1 : 0;
-  if (col === 'yield') return d.yieldMin || 0;
   return getFilteredPrice(d) * 0.3025;
 }
 
