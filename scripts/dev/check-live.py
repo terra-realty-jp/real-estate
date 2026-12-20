@@ -45,8 +45,11 @@ async def check(browser, path):
         if path.endswith('/map.html'):
             if await page.locator('.leaflet-container').count() == 0:
                 problems.append('地図が描かれていない')
-            if await page.locator('#priceTableBody tr').count() == 0:
-                problems.append('地図の価格表が空')
+            # 価格表は国交省データを読み込んでから描く（手書きの予備の値は持たない。2026-12-20）ので、最大15秒待つ
+            try:
+                await page.wait_for_selector('#priceTableBody tr', timeout=15000)
+            except Exception:  # noqa: BLE001
+                problems.append('地図の価格表が空（データを読み込めていない）')
     except Exception as e:  # noqa: BLE001
         problems.append(f'開けない: {str(e).splitlines()[0][:150]}')
     for e in errors:
