@@ -20,47 +20,27 @@ const SUPABASE_KEY = process.env.SUPABASE_SERVICE_KEY || '';
 const MLIT_API_KEY = process.env.MLIT_API_KEY || '';
 const CITY_CODE = '12103'; // 千葉市稲毛区
 
-// 稲毛区内の主要町丁目 → town_name の正規化マップ
-// includes() による部分一致。長い（specific）キーを先に書くこと。
-// 例: '稲毛本町'.includes('稲毛') = true なので '稲毛本町' を '稲毛' より先に置く
+// 地図に載せている12の町 → 国交省の地名の表記ゆれだけをまとめる（完全一致）
+// 別の町は別の町として保存する（例: 長沼原町・高品町は「長沼町」に入れない）。
+// 2026-12-20: 以前は隣の町を主要な町にまとめていたため、「長沼町」の数字にほかの町の取引が入っていた。
 const TOWN_NORMALIZE = {
-  // ── 主要エリア（specific なキーを先に） ──
-  '稲毛本町': '稲毛本町',  // 稲毛本町1〜5丁目
-  '稲毛東':   '稲毛本町',  // 稲毛東1〜4丁目
-  '稲毛町':   '稲毛本町',  // 稲毛町（旧称）
-  '小仲台':   '小仲台',    // 小仲台1〜8丁目
-  '小中台':   '小仲台',    // 小中台町（旧称）
+  '稲毛本町': '稲毛本町',
+  '小仲台':   '小仲台',
+  '小中台町': '小仲台',    // 旧表記
   '宮野木町': '宮野木町',
   '長沼町':   '長沼町',
-  '作草部':   '作草部',    // 作草部, 作草部町, 作草部1〜2丁目
-  '黒砂台':   '黒砂台',    // 黒砂台1〜3丁目
-  '千草台':   '千草台',    // 千草台1〜4丁目
-  '萩台':     '萩台町',    // 萩台町
-  '穴川':     '穴川',      // 穴川, 穴川町, 穴川1〜4丁目
-  '天台':     '天台',      // 天台1〜6丁目
-  '轟町':     '轟町',      // 轟町1〜5丁目
-  '緑町':     '緑町',      // 緑町1〜3丁目
-  '柏台':     '柏台',      // 柏台1〜3丁目
-
-  // ── 追加マッピング（旧称・隣接地区） ──
-  '山王町':   '穴川',      // 山王町 → 穴川エリア南部
-  '山王':     '穴川',      // 山王1〜2丁目
-  '園生':     '轟町',      // 園生町 → 轟川沿い
-  '花園':     '稲毛本町',  // 花園1〜3丁目 → JR稲毛駅東側
-  '高品':     '長沼町',    // 高品町 → 稲毛区北部・長沼町に隣接
-  '六方':     '長沼町',    // 六方町 → 競馬場近く・稲毛区北東部
-  '長作':     '長沼町',    // 長作町 → 稲毛区北部
-  '小深':     '小仲台',    // 小深町 → 小仲台の北側
-  '茨菰':     '宮野木町',  // 茨菰町 → 稲毛区北西部
-  // '稲毛' は最後: 稲毛1〜3丁目など上記で拾えない「稲毛」を含む地名用
-  '稲毛':     '稲毛本町',  // 稲毛1〜3丁目（稲毛本町・東・町は上で拾済み）
-
-  // ── 実行ログで判明した未マッピング地名 ──
-  '黒砂台':   '黒砂台',    // 黒砂台（丁目なし）- 重複キーだが念のため明示
-  '黒砂':     '黒砂台',    // APIが「黒砂」と返すケース
-  '長沼原':   '長沼町',    // 長沼原町 → 長沼町に隣接
-  '稲丘':     '稲毛本町',  // 稲丘町 → 稲毛本町エリア
-  'あやめ台': '千草台',    // あやめ台 → 千草台に隣接
+  '作草部':   '作草部',
+  '作草部町': '作草部',
+  '千草台':   '千草台',
+  '萩台町':   '萩台町',
+  '萩台':     '萩台町',
+  '穴川':     '穴川',
+  '穴川町':   '穴川',
+  '天台':     '天台',
+  '天台町':   '天台',
+  '轟町':     '轟町',
+  '緑町':     '緑町',
+  '柏台':     '柏台',
 };
 
 // 直近 N 四半期のリストを返す（古い順）
@@ -168,13 +148,14 @@ function parseTradeTime(r) {
   return { year: null, quarter: null };
 }
 
-// 町丁目名を正規化（部分一致）
+// 地名を整える。12の町の表記ゆれはまとめ、それ以外は国交省の地名のまま返す
+function cleanDistrict(districtName) {
+  return String(districtName || '').trim().replace(/[0-9０-９一二三四五六七八九十]+丁目$/, '');
+}
 function normalizeTown(districtName) {
-  if (!districtName) return null;
-  for (const [key, normalized] of Object.entries(TOWN_NORMALIZE)) {
-    if (districtName.includes(key)) return normalized;
-  }
-  return null;
+  const d = cleanDistrict(districtName);
+  if (!d) return null;
+  return TOWN_NORMALIZE[d] || null;
 }
 
 async function fetchInageData(quarters) {
@@ -217,10 +198,11 @@ function transformRecords(rawData, fallbackYear, fallbackQuarter) {
     if (areaSqm && (areaSqm < 10 || areaSqm > 5000)) continue;
 
     const normalized = normalizeTown(r.DistrictName);
-    if (!normalized && r.DistrictName) {
-      unmapped[r.DistrictName] = (unmapped[r.DistrictName] || 0) + 1;
+    const raw = cleanDistrict(r.DistrictName);
+    if (!normalized && raw) {
+      unmapped[raw] = (unmapped[raw] || 0) + 1; // 地図にない町（そのままの町名で保存）
     }
-    const townName = normalized || '稲毛区その他';
+    const townName = normalized || raw || '稲毛区その他';
     const { year, quarter } = parseTradeTime(r);
 
     rows.push({
@@ -236,7 +218,7 @@ function transformRecords(rawData, fallbackYear, fallbackQuarter) {
   }
   // 未マッピング地名を表示（次回のTOWN_NORMALIZE改善に使う）
   if (Object.keys(unmapped).length > 0) {
-    console.log('\n⚠ 未マッピング地名（「稲毛区その他」に分類）:');
+    console.log('\nℹ 地図にない町（国交省の町名のまま保存）:');
     Object.entries(unmapped).sort((a,b) => b[1]-a[1]).forEach(([name, cnt]) => {
       console.log(`  ${cnt}件  "${name}"`);
     });
