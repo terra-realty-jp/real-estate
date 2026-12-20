@@ -39,8 +39,7 @@
   "step": [
     {"@type": "HowToStep", "name": "マップを開く", "text": "ページを開くと花見川区の6エリアがヒートマップで表示されます。赤＝高価格、黄＝中高、緑＝標準、青＝低め。", "position": 1},
     {"@type": "HowToStep", "name": "エリアをクリックする", "text": "地図上のエリアをクリックするとポップアップが開き、㎡単価・物件種別別の相場・過去の取引傾向が表示されます。", "position": 2},
-    {"@type": "HowToStep", "name": "価格推移グラフを確認する", "text": "ポップアップの「📈 価格推移グラフを見る」ボタンで、過去の㎡単価の推移グラフが表示されます。", "position": 3},
-    {"@type": "HowToStep", "name": "AI査定ツールに連携する", "text": "「このエリアで査定する →」ボタンを押すと、選択したエリアが初期設定された状態でAI査定ツールが開きます。", "position": 4}
+    {"@type": "HowToStep", "name": "価格推移グラフを確認する", "text": "ポップアップの「📈 価格推移グラフを見る」ボタンで、過去の㎡単価の推移グラフが表示されます。", "position": 3}
   ]
 }
 </script>
@@ -514,13 +513,6 @@
         <div>
           <div style="font-size:14px;font-weight:700;margin-bottom:2px">物件種別でフィルター</div>
           <div style="font-size:12px;color:var(--text-muted)">上部のボタンで「一戸建て」「マンション」「土地」に絞り込めます</div>
-        </div>
-      </div>
-      <div style="display:flex;gap:12px;align-items:flex-start">
-        <div style="background:var(--gold);color:#000;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">3</div>
-        <div>
-          <div style="font-size:14px;font-weight:700;margin-bottom:2px">AI査定で自分の物件を試算</div>
-          <div style="font-size:12px;color:var(--text-muted)">相場感をつかんだら、<a href="../tools/1-ai-satei.html" style="color:var(--gold)">AI査定ツール</a>で自分の物件を試算してみましょう</div>
         </div>
       </div>
       <div style="display:flex;gap:12px;align-items:flex-start">
@@ -1019,7 +1011,6 @@ function _diagHtml(yf, rf) {
   h += '<div style="margin-bottom:8px"><strong>🏙 立地適正化</strong><br>' + (rname || '誘導区域外') + '<br><span style="color:#666">' + rc + '</span></div>';
   h += '</div>';
   h += '<div style="font-size:11px;color:#999;line-height:1.6;margin:8px 0 10px">※ 用途地域=国土数値情報A29／立地適正化=A50（2020年度）。浸水・土砂などの災害リスクは上の「重ね合わせ」レイヤーで併せて確認を。再建築可否・接道などの個別判断は専門家への確認が必要です。</div>';
-  h += '<div class="popup-actions"><a href="../tools/1-ai-satei.html" class="popup-btn popup-btn-satei">🏠 査定する</a></div>';
   return h;
 }
 try { map.on('click', _diagClick); } catch(e) {}
@@ -1141,7 +1132,6 @@ function buildPopupHtml(d, price) {
     + (d.note ? '<div class="popup-note">' + d.note + '</div>' : '')
     + '<div class="popup-actions">'
     +   '<button onclick="showTrendPanel(\'' + nm + '\')" class="popup-btn popup-btn-graph">📈 価格推移</button>'
-    +   '<a href="../tools/1-ai-satei.html?area=' + getTownPrefKey(d.name) + '" class="popup-btn popup-btn-satei">🏠 査定する</a>'
     + '</div>'
     + '<div class="popup-sublinks">'
     +   '<a href="qa.html?town=' + encodeURIComponent(d.name) + '">💬 Q&A</a>'
@@ -1327,7 +1317,6 @@ function showTrendFallback(contentEl, subEl, townName) {
   contentEl.innerHTML = '<div style="padding:4px 0">' + rows + '</div>'
     + '<div style="font-size:11px;color:var(--text-muted);margin-top:8px">※ 四半期別推移データが蓄積され次第、グラフが表示されます</div>'
     + '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">'
-    + '<a href="../tools/1-ai-satei.html?area=' + getTownPrefKey(d.name) + '" style="flex:1;min-width:120px;background:#c0522b;color:#000;text-align:center;padding:8px 10px;border-radius:7px;font-size:11px;font-weight:700;text-decoration:none">このエリアで査定する →</a>'
     + '<a href="qa.html?town=' + encodeURIComponent(d.name) + '" style="flex:1;min-width:120px;background:rgba(29,78,216,0.08);color:#1d4ed8;border:1px solid rgba(29,78,216,0.2);text-align:center;padding:8px 10px;border-radius:7px;font-size:11px;text-decoration:none">💬 Q&Aを見る →</a>'
     + '</div>';
 }
@@ -1409,7 +1398,6 @@ function renderTrendChart(contentEl, subEl, townName, trend) {
   }
 
   var ctaHtml = '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">'
-    + '<a href="../tools/1-ai-satei.html?area=' + getTownPrefKey(townName) + '" style="flex:1;min-width:120px;background:#c0522b;color:#000;text-align:center;padding:8px 10px;border-radius:7px;font-size:11px;font-weight:700;text-decoration:none">このエリアで査定する →</a>'
     + '<a href="qa.html?town=' + encodeURIComponent(townName) + '" style="flex:1;min-width:120px;background:rgba(29,78,216,0.08);color:#1d4ed8;border:1px solid rgba(29,78,216,0.2);text-align:center;padding:8px 10px;border-radius:7px;font-size:11px;text-decoration:none">💬 Q&Aを見る →</a>'
     + '</div>';
   contentEl.insertAdjacentHTML('beforeend', ctaHtml);
@@ -1603,7 +1591,6 @@ function shareToLine() {
 <div id="nxt-bar" style="position:fixed;bottom:0;left:0;right:0;z-index:990;background:#fff;border-top:2px solid rgba(192,82,43,0.2);box-shadow:0 -2px 12px rgba(0,0,0,0.07);padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
   <span style="font-size:10px;font-weight:700;color:rgba(30,18,9,0.4);letter-spacing:0.5px;white-space:nowrap;flex-shrink:0">次のステップ</span>
   <div style="display:flex;gap:8px;flex-wrap:wrap;flex:1">
-    <a href="../tools/1-ai-satei.html" style="display:inline-flex;align-items:center;gap:4px;background:rgba(34,197,94,0.07);border:1px solid rgba(34,197,94,0.3);color:#15803d;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap">🏠 自分の物件を査定</a>
     <a href="../tools/2-akiya-hunter.html" style="display:inline-flex;align-items:center;gap:4px;background:rgba(249,115,22,0.07);border:1px solid rgba(249,115,22,0.3);color:#c2410c;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap">🏚 空き家・相続の診断</a>
     <a href="index.html" style="display:inline-flex;align-items:center;gap:4px;background:rgba(192,82,43,0.07);border:1px solid rgba(192,82,43,0.25);color:#c0522b;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap">📋 花見川区ハブを開く</a>
   </div>
