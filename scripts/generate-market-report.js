@@ -100,11 +100,13 @@ const fmtYoy = v => {
   return `<span style="color:${v >= 0 ? '#c45e3d' : '#2a7a4b'}">${s}${v.toFixed(1)}%</span>`;
 };
 
+const escHtml = v => String(v).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
 function wardSection(ward, st) {
   if (!st) return '';
   const rows = ['house', 'mansion', 'land'].map(t => `
         <tr><td>${TYPE_LABEL[t]}</td><td>${fmtMan(st.types[t].median)}</td><td>${st.types[t].count}件</td><td>${fmtYoy(st.types[t].yoy)}</td></tr>`).join('');
-  const towns = st.topTowns.map(([n, c]) => `${n}（${c}件）`).join('、');
+  const towns = st.topTowns.map(([n, c]) => `${escHtml(n)}（${c}件）`).join('、');
   return `
     <section class="ward">
       <h2>${ward.name}の相場（直近1年・取引価格ベース）</h2>
