@@ -7495,3 +7495,9 @@ investor_profiles (id, email, town_interests[], property_types[], budget_max, mi
 - **対象**: inage/kaisei.html / inage/kaisei-uketsukecho.html / inage/kaisei-jusho-touki.html / inage/index.html / sitemap.xml / data/law-radar.json / CLAUDE.md / .claude/skills/law-radar/SKILL.md
 - **施策**: 誤り・誇張の修正（事業レビュー第7回 W1）
 - **実装内容**: 言い過ぎの削除、DMの仕組みの出典（神奈川県司法書士会の意見書）追加、照会時期の記述削除、AI査定・地図へのリンクを国交省の不動産情報ライブラリに置き換え、町名の差し込みを削除、住所変更登記の記事を導線・サイトマップから外す、AI使用の明記、law-radar を休止扱いに
+
+## 2026-12-19 法改正レーダー（収集のみ・記事なし）
+
+- **対象**: data/law-radar.json
+- **施策**: 法改正レーダーの定期実行
+- **実装内容**: 新しい候補2件（相続登記の免税の期限、遺言制度の見直し）を追加し、既存3件（空き家の3,000万円控除、登記の国籍等の申出、千葉市の解体後の減免）を更新。定期実行から strategy リポジトリに接続できず、調査・批判・判定ができないため、記事は書いていない。追加した2件は判定待ち（candidate）

@@ -1,0 +1,42 @@
+name: E6改 検出テスト（本番には出さない）
+
+# わざと壊した12通りを、PR の点検（check.js・check-site）と描画の点検で捕まえられるかを確かめる。
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/dev/e6-run.py'
+
+permissions:
+  contents: read
+
+jobs:
+  e6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: ブラウザの準備
+        run: |
+          pip install playwright==1.49.1
+          python -m playwright install --with-deps chromium
+      - name: 検出テスト
+        run: |
+          git fetch origin dev:refs/remotes/origin/dev || true
+          mkdir -p /tmp/site && ln -s "$GITHUB_WORKSPACE" /tmp/site/real-estate
+          (cd /tmp/site && python -m http.server 8000 >/dev/null 2>&1 &)
+          sleep 2
+          python scripts/dev/e6-run.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e6-result
+          path: e6-result.md

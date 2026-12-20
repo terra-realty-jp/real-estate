@@ -1,0 +1,31 @@
+name: PR の描画点検（C-2）
+
+# PR で変えたサイトを、その場でブラウザで開いて点検する（JSエラー・地図の描画・価格表）。
+# 本番に出る前に、毎朝の本番点検（live-check.yml）と同じ点検を PR の中身にかける。
+on:
+  pull_request:
+    branches: [dev, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: ブラウザの準備
+        run: |
+          pip install playwright==1.49.1
+          python -m playwright install --with-deps chromium
+      - name: PR の中身をその場で配信して点検
+        run: |
+          mkdir -p /tmp/site && ln -s "$GITHUB_WORKSPACE" /tmp/site/real-estate
+          (cd /tmp/site && python -m http.server 8000 >/dev/null 2>&1 &)
+          sleep 2
+          BASE_URL=http://127.0.0.1:8000/real-estate/ python scripts/dev/check-live.py
