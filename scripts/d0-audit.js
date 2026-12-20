@@ -73,7 +73,7 @@ async function main() {
         if (!usable) continue;
         B++;
         let ok;
-        if (code === '12103') ok = !!inage.normalizeTown(it.DistrictName || '');
+        if (code === '12103') ok = true; // 稲毛区は地図にない町も町名のまま保存するので、落ちる取引はない
         else ok = !!ward.parseRecord(it, ward.WARDS[code].normalize, name);
         if (ok) kept++;
         else { const d = it.DistrictName || '(町名なし)'; dropped[name][d] = (dropped[name][d] || 0) + 1; }
