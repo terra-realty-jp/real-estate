@@ -24,65 +24,45 @@ const SUPABASE_KEY = process.env.SUPABASE_SERVICE_KEY || '';
 const MLIT_API_KEY = process.env.MLIT_API_KEY || '';
 
 // 千葉市6区の設定
+// 地図に色を塗る町（地図の形の元データ data/<区>-geojson.json の町名と同じ）。
+// 2026-12-20: 以前は「蘇我」「幕張本郷」など地域の呼び名を地図に付け、部分一致で周りの町をまとめていた。
+// 実際の形は1つの町（例: 「蘇我」の形は川崎町）だったため、地図・集計とも国交省の町名そのままに直した。
+// normalize は「国交省の町名 → 地図の町名」の完全一致の表（今は同じ名前だけ）。地図にない町も町名のまま保存する。
 const WARDS = {
   '12101': {
     name: '中央区',
-    normalize: {
-      '千葉中央': '千葉中央', '富士見': '富士見', '蘇我': '蘇我',
-      '川崎町': '蘇我', '中央': '千葉中央', '院内': '院内',
-      '生浜': '生浜', '本町': '本町', '市場': '本町',
-      '椿森': '椿森', '都町': '都町', '南町': '南町',
-      '大森': '大森', '新町': '本町', '問屋町': '本町',
-    },
+    normalize: { '市場町': '市場町', '院内': '院内', '大森町': '大森町', '川崎町': '川崎町', '中央': '中央', '椿森': '椿森', '富士見': '富士見', '南町': '南町', '都町': '都町' },
   },
   '12102': {
     name: '花見川区',
-    normalize: {
-      '幕張本郷': '幕張本郷', '幕張町': '幕張本郷', '花見川': '花見川',
-      '八千代台': '八千代台', 'こてはし台': 'こてはし台',
-      '天戸': '天戸', '横戸': '横戸', '長作': '長作',
-      '武石': '武石', '犢橋': '犢橋', '検見川': '検見川',  // 真砂は美浜区（2026-12-19 削除）
-    },
+    normalize: { '天戸町': '天戸町', '検見川町': '検見川町', 'こてはし台': 'こてはし台', '犢橋町': '犢橋町', '武石町': '武石町', '長作台': '長作台', '花見川': '花見川', '幕張町': '幕張町', '横戸台': '横戸台' },
   },
   '12104': {
     name: '若葉区',
-    normalize: {
-      '千城台': '千城台', '都賀': '都賀', '桜木': '桜木',
-      'みつわ台': 'みつわ台', '大宮台': '大宮台', '泉町': '泉',
-      '泉': '泉', '野呂': '野呂', '若松': '若松',
-      '更科': '更科', '多部田': '若松', '川井': '若松',
-    },
+    normalize: { '和泉町': '和泉町', '大宮台': '大宮台', '川井町': '川井町', '桜木': '桜木', '更科町': '更科町', '千城台北': '千城台北', '都賀': '都賀', '野呂町': '野呂町', 'みつわ台': 'みつわ台' },
   },
   '12105': {
     name: '緑区',
-    normalize: {
-      'おゆみ野': 'おゆみ野', '鎌取': '鎌取', '土気': '土気',
-      'あすみが丘': 'あすみが丘', '誉田': '誉田', '椎名': '椎名',
-      '辺田': '辺田', '平山': '平山', '高田': '高田',
-      '越智': '越智', '小食土': '土気', '大金沢': '土気',
-    },
+    normalize: { '大金沢町': '大金沢町', '越智町': '越智町', '鎌取町': '鎌取町', '椎名崎町': '椎名崎町', '高田町': '高田町', '平山町': '平山町', '辺田町': '辺田町', '誉田町': '誉田町', 'あすみが丘': 'あすみが丘', 'おゆみ野': 'おゆみ野' },
   },
   '12106': {
     name: '美浜区',
-    normalize: {
-      '幕張': '幕張', '検見川浜': '検見川浜',  // 幕張本郷は花見川区（2026-12-19 削除）
-      '浜田': '浜田', '稲毛海岸': '稲毛海岸', '高洲': '高洲',
-      '磯辺': '磯辺', '真砂': '真砂', '打瀬': '打瀬',
-      '美浜': '美浜', '新港': '新港', '港': '新港',
-    },
+    normalize: { '磯辺': '磯辺', '稲毛海岸': '稲毛海岸', '打瀬': '打瀬', '新港': '新港', '高洲': '高洲', '浜田': '浜田', '幕張西': '幕張西', '真砂': '真砂', '美浜': '美浜' },
   },
 };
 
-// 処理対象区（環境変数で絞り込み可）
 const TARGET_CODES = process.env.WARD_CODE
   ? [process.env.WARD_CODE]
   : Object.keys(WARDS);
 
+// 丁目を外した町名（全角・半角・漢数字）
+function cleanDistrict(rawName) {
+  return String(rawName || '').trim().replace(/[0-9０-９一二三四五六七八九十]+丁目$/, '');
+}
+// 完全一致のみ（部分一致は別の町を混ぜるので使わない）
 function normalizeTown(rawName, normalizeMap) {
-  for (const [key, val] of Object.entries(normalizeMap)) {
-    if (rawName.includes(key)) return val;
-  }
-  return null;
+  const d = cleanDistrict(rawName);
+  return (d && normalizeMap[d]) || null;
 }
 
 function getRecentQuarters(n) {
@@ -191,7 +171,7 @@ function parseRecord(item, normalizeMap, wardName) {
   const districtName = item.DistrictName || item['所在地名称'] || '';
   // 町名の表にない取引も捨てない。「○区その他」として残し、区全体の件数・価格が欠けないようにする（D0-3, 2026-12-12）
   // 以前は捨てていたため、中央区では住宅系の取引の約75%が DB に入っていなかった（scripts/d0-audit.js で確認）
-  const town = normalizeTown(districtName, normalizeMap) || `${wardName}その他`;
+  const town = normalizeTown(districtName, normalizeMap) || cleanDistrict(districtName) || `${wardName}その他`;
 
   const propType = classifyType(item.Type || item['種類'] || '');
   if (!propType) return null;
@@ -321,4 +301,4 @@ async function main() {
 }
 
 if (require.main === module) main();
-module.exports = { WARDS, normalizeTown, classifyType, parseRecord, fetchQuarter, getRecentQuarters };
+module.exports = { WARDS, cleanDistrict, normalizeTown, classifyType, parseRecord, fetchQuarter, getRecentQuarters };

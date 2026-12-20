@@ -480,9 +480,10 @@
   <div class="note-box">
     <p>
       <strong>データについて：</strong>
-      上記の数値は、国土交通省「不動産取引価格情報」の直近3年分を当サイトが町ごとに集計した中央値です。「最新データ反映済」の表示がないときは、当サイトが以前に手作業でまとめた参考値を表示しています。
+      上記の数値は、国土交通省「不動産取引価格情報」の直近3年分を当サイトが町ごとに集計した中央値です。各町の価格は、直近2四半期に同じ種別の取引が2件以上ある場合だけ表示します。表に出ない町や種別は、取引が少ないため表示していません。地図や表が表示されないときは、データを読み込めていません。時間をおいて開き直してください。
       実際の取引価格は物件の状態・接道・形状・リフォーム歴・売主の事情によって大きく異なります。
-      ※ 取引件数が少ない町は、数件の取引で中央値が大きく動きます。</p>
+      ※ 取引件数が少ない町は、数件の取引で中央値が大きく動きます。
+      地図の町名は、国土交通省のデータの町名（丁目は除く）で、駅名や地域の呼び名ではありません。地図に色のない町の取引は、この地図の数字には入っていません。</p>
   </div>
 
   <div class="section-title">このマップの使い方</div>
@@ -553,100 +554,92 @@
 var WARD_NAME = '中央区';
 
 // -------- 中央区エリア別 買い手候補数（参考値）--------
-var DEMAND_DATA = {
-  '蘇我':     { house: 7, mansion: 9,  land: 3 },
-  '千葉中央': { house: 3, mansion: 12, land: 1 },
-  '都町':     { house: 5, mansion: 6,  land: 2 },
-  '院内':     { house: 4, mansion: 5,  land: 2 },
-  '生実町':   { house: 6, mansion: 3,  land: 4 },
-  '白旗':     { house: 5, mansion: 4,  land: 3 },
-  '葛城':     { house: 3, mansion: 5,  land: 2 },
-};
+var DEMAND_DATA = {};
 
 // -------- 中央区 町丁目別 価格データ（2024〜2025年 実取引価格・国交省 不動産取引価格情報）--------
 // 町名・centroidは data/chuo-geojson.json（e-Stat小地域）に一致。
 // sqm/types は基準値（GRANT適用後 sbGetWardPrices が ward_properties の実値で上書き）。
 var TOWN_DATA = [
   {
-    id: 'chiba_chuo', name: '千葉中央',
+    id: 'chiba_chuo', name: '中央',
     lat: 35.605668, lng: 140.116137,
-    sqm: 195000,
-    trend: 'up', trendLabel: '↑ 上昇',
-    trades: 28,
-    types: { house: 180000, mansion: 220000, land: 160000 },
-    note: '千葉駅至近の行政・商業中枢。マンション需要が高く区内最高価格帯。官公庁街に近い。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
     id: 'fujimi', name: '富士見',
     lat: 35.61139, lng: 140.117668,
-    sqm: 185000,
-    trend: 'up', trendLabel: '↑ 上昇',
-    trades: 16,
-    types: { house: 170000, mansion: 205000, land: 165000 },
-    note: '千葉駅前の繁華街・商業地。区内屈指の地価。投資用ワンルーム・店舗需要が中心。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
-    id: 'honcho', name: '本町',
+    id: 'honcho', name: '市場町',
     lat: 35.607629, lng: 140.122834,
-    sqm: 165000,
-    trend: 'flat', trendLabel: '→ 横ばい',
-    trades: 14,
-    types: { house: 158000, mansion: 178000, land: 150000 },
-    note: '本千葉・葭川公園エリア。市場・問屋町を含む商住混在地。千葉中央駅徒歩圏で利便性が高い。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
     id: 'innai', name: '院内',
     lat: 35.612883, lng: 140.124212,
-    sqm: 135000,
-    trend: 'flat', trendLabel: '→ 横ばい',
-    trades: 12,
-    types: { house: 140000, mansion: 125000, land: 105000 },
-    note: '千葉駅北口エリア。ビジネス・住宅混在。駅近で賃貸需要が底堅い。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
     id: 'tsubakimori', name: '椿森',
     lat: 35.620671, lng: 140.121267,
-    sqm: 140000,
-    trend: 'flat', trendLabel: '→ 横ばい',
-    trades: 13,
-    types: { house: 142000, mansion: 138000, land: 120000 },
-    note: '千葉駅北側の閑静な住宅地。戸建て中心で落ち着いた住環境。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
     id: 'miyako', name: '都町',
     lat: 35.612796, lng: 140.145019,
-    sqm: 145000,
-    trend: 'flat', trendLabel: '→ 横ばい',
-    trades: 18,
-    types: { house: 150000, mansion: 135000, land: 115000 },
-    note: '東千葉・千葉公園東側。住宅地と商業施設が混在。一戸建て中心。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
-    id: 'soga', name: '蘇我',
+    id: 'soga', name: '川崎町',
     lat: 35.57158, lng: 140.126349,
-    sqm: 155000,
-    trend: 'up', trendLabel: '↑ 上昇',
-    trades: 32,
-    types: { house: 160000, mansion: 140000, land: 120000 },
-    note: 'JR内房・外房・京葉線3路線が利用可。フクダ電子アリーナ・大型商業施設。区内で流動性が高い。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
     id: 'minamicho', name: '南町',
     lat: 35.581468, lng: 140.133477,
-    sqm: 130000,
-    trend: 'flat', trendLabel: '→ 横ばい',
-    trades: 11,
-    types: { house: 135000, mansion: 122000, land: 100000 },
-    note: '蘇我駅北側の住宅地。生活利便性が高く手頃な価格帯で実需が中心。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
-    id: 'omori', name: '大森',
+    id: 'omori', name: '大森町',
     lat: 35.580021, lng: 140.148042,
-    sqm: 125000,
-    trend: 'flat', trendLabel: '→ 横ばい',
-    trades: 9,
-    types: { house: 130000, mansion: null, land: 98000 },
-    note: '中央区東部の住宅地。戸建て中心で比較的手頃。落ち着いた住環境。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   }
 ];
 
@@ -1059,13 +1052,13 @@ TOWN_DATA.forEach(function(d) { TOWN_MAP[d.name] = d; });
 
 function getFilteredPrice(d) {
   if (currentFilter === 'all') return d.sqm;
-  return d.types[currentFilter] || d.sqm;
+  return d.types[currentFilter] || null;
 }
 
 function getTownPrefKey(townName) {
   var townPrefMap = {
-    '蘇我': 'chiba_chuo_soga',
-    '千葉中央': 'chiba_chuo_center',
+    '川崎町': 'chiba_chuo_soga',
+    '中央': 'chiba_chuo_center',
     '都町': 'chiba_chuo_other',
     '院内': 'chiba_chuo_other',
     '生実町': 'chiba_chuo_other',
@@ -1418,7 +1411,7 @@ function renderTable() {
     var tsubo = sqmToTsubo(price);
     var trendCls = d.trend === 'up' ? 'trend-up' : d.trend === 'down' ? 'trend-down' : 'trend-flat';
     return '<tr style="cursor:pointer" onclick="focusTown(\'' + d.id + '\')" title="地図で' + d.name + 'を確認する">' +
-      '<td><strong>' + d.name + '</strong><br><span style="font-size:10px;color:var(--text-muted)">' + d.note.slice(0,16) + '…</span></td>' +
+      '<td><strong>' + d.name + '</strong>' + (d.note ? '<br><span style="font-size:10px;color:var(--text-muted)">' + d.note.slice(0,16) + '…</span>' : '') + '</td>' +
       '<td style="text-align:center">' + fmtPrice(d.types.house) + '<br><span style="font-size:10px;color:var(--text-muted)">万円/㎡</span></td>' +
       '<td style="text-align:center">' + fmtPrice(d.types.mansion) + '<br><span style="font-size:10px;color:var(--text-muted)">万円/㎡</span></td>' +
       '<td style="text-align:center">' + fmtPrice(d.types.land) + '<br><span style="font-size:10px;color:var(--text-muted)">万円/㎡</span></td>' +
@@ -1555,7 +1548,6 @@ function shareToLine() {
   var tsubo = sqmToTsubo(getFilteredPrice(top));
   var text = '【中央区 不動産相場】\n'
     + top.name + 'エリアが区内トップ: ' + (getFilteredPrice(top)/10000).toFixed(1) + '万円/㎡（坪' + tsubo + '万円）' + top.trendLabel + '\n'
-    + '蘇我47万/坪・千葉中央59万/坪・都町44万/坪\n'
     + '詳しくはTERRA REALTYの相場マップで確認できます。';
   var url = 'https://terra-realty-jp.github.io/real-estate/chuo/map.html';
   window.open('https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');

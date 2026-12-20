@@ -480,9 +480,10 @@
   <div class="note-box">
     <p>
       <strong>データについて：</strong>
-      上記の数値は、国土交通省「不動産取引価格情報」の直近3年分を当サイトが町ごとに集計した中央値です。「最新データ反映済」の表示がないときは、当サイトが以前に手作業でまとめた参考値を表示しています。
+      上記の数値は、国土交通省「不動産取引価格情報」の直近3年分を当サイトが町ごとに集計した中央値です。各町の価格は、直近2四半期に同じ種別の取引が2件以上ある場合だけ表示します。表に出ない町や種別は、取引が少ないため表示していません。地図や表が表示されないときは、データを読み込めていません。時間をおいて開き直してください。
       実際の取引価格は物件の状態・接道・形状・リフォーム歴・売主の事情によって大きく異なります。
-      ※ 取引件数が少ない町は、数件の取引で中央値が大きく動きます。</p>
+      ※ 取引件数が少ない町は、数件の取引で中央値が大きく動きます。
+      地図の町名は、国土交通省のデータの町名（丁目は除く）で、駅名や地域の呼び名ではありません。地図に色のない町の取引は、この地図の数字には入っていません。</p>
   </div>
 
   <div class="section-title">このマップの使い方</div>
@@ -553,105 +554,90 @@
 var WARD_NAME = '美浜区';
 
 // -------- 美浜区エリア別 買い手候補数（参考値）--------
-var DEMAND_DATA = {
-  '検見川浜': { house: 8, mansion: 10, land: 3 },
-  '幕張':     { house: 2, mansion: 12, land: 1 },
-  '磯辺':     { house: 5, mansion: 6,  land: 2 },
-  '真砂':     { house: 4, mansion: 5,  land: 2 },
-  '稲毛海岸': { house: 2, mansion: 8,  land: 1 },
-};
+var DEMAND_DATA = {};
 
 // -------- 美浜区 町丁目別 価格データ（2024〜2025年 実取引価格・国交省 不動産取引価格情報）--------
 var TOWN_DATA = [
   {
-    id: 'kemigawa', name: '検見川浜',
-    lat: 35.638, lng: 140.060,
-    sqm: 210000,
-    trend: 'up', trendLabel: '↑ 上昇',
-    trades: 30,
-    types: { house: 205000, mansion: 220000, land: 192000 },
-    note: 'JR検見川浜駅徒歩圏。海浜公園に近く子育て環境が良好。美浜区内で最も人気が高いエリア。'
-  },
-  {
-    id: 'makuhari', name: '幕張',
+    id: 'makuhari', name: '幕張西',
     lat: 35.648, lng: 140.044,
-    sqm: 165000,
-    trend: 'up', trendLabel: '↑ 上昇',
-    trades: 18,
-    types: { house: null, mansion: 180000, land: 148000 },
-    note: '幕張新都心に隣接。大型マンション・タワマン多め。海浜幕張エリアの投資需要が強い。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
     id: 'isobe', name: '磯辺',
     lat: 35.626, lng: 140.059,
-    sqm: 155000,
-    trend: 'flat', trendLabel: '→ 横ばい',
-    trades: 20,
-    types: { house: 150000, mansion: 165000, land: 140000 },
-    note: '京葉線沿線のファミリー住宅地。海浜公園・稲毛海岸に近い。マンション・一戸建てが混在するエリア。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
     id: 'masago', name: '真砂',
     lat: 35.643, lng: 140.063,
-    sqm: 158000,
-    trend: 'flat', trendLabel: '→ 横ばい',
-    trades: 16,
-    types: { house: 153000, mansion: 168000, land: 143000 },
-    note: '海浜エリアの住宅地。マンションが多く賃貸需要も安定している。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
     id: 'inage_kaigan', name: '稲毛海岸',
     lat: 35.629, lng: 140.073,
-    sqm: 148000,
-    trend: 'flat', trendLabel: '→ 横ばい',
-    trades: 14,
-    types: { house: null, mansion: 160000, land: 132000 },
-    note: 'JR稲毛海岸駅徒歩圏。マンションが主体のエリア。稲毛区との境界に位置し両区へのアクセスが良い。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
     id: 'takasu', name: '高洲',
     lat: 35.627752, lng: 140.076008,
-    sqm: 150000,
-    trend: 'flat', trendLabel: '→ 横ばい',
-    trades: 16,
-    types: { house: null, mansion: 162000, land: 134000 },
-    note: '稲毛海岸駅圏の大規模団地エリア。公団・公社マンションが集中し、リノベ需要が高い。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
     id: 'utase', name: '打瀬',
     lat: 35.63956, lng: 140.045724,
-    sqm: 185000,
-    trend: 'up', trendLabel: '↑ 上昇',
-    trades: 18,
-    types: { house: null, mansion: 195000, land: 170000 },
-    note: '海浜幕張・ベイタウンエリア。計画的な街並みで人気が高い。タワー・大規模マンションが主体。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
     id: 'hamada', name: '浜田',
     lat: 35.657623, lng: 140.03513,
-    sqm: 120000,
-    trend: 'flat', trendLabel: '→ 横ばい',
-    trades: 7,
-    types: { house: 118000, mansion: 128000, land: 108000 },
-    note: '海浜幕張北側の内陸寄りエリア。事業所と住宅が混在。幕張新都心の就業需要を取り込む。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
     id: 'mihama', name: '美浜',
     lat: 35.639803, lng: 140.035825,
-    sqm: 170000,
-    trend: 'up', trendLabel: '↑ 上昇',
-    trades: 10,
-    types: { house: null, mansion: 180000, land: 156000 },
-    note: '幕張新都心に近い海沿いのエリア。地図で「美浜」として区切った範囲には、住宅地はほとんど含まれていません。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
     id: 'shinminato', name: '新港',
     lat: 35.610571, lng: 140.085462,
-    sqm: 95000,
-    trend: 'flat', trendLabel: '→ 横ばい',
-    trades: 5,
-    types: { house: null, mansion: 100000, land: 88000 },
-    note: '美浜区南端の港湾・流通エリア。事業用地が中心で住宅は限定的。投資は事業用が主体。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   }
 ];
 
@@ -1067,14 +1053,14 @@ TOWN_DATA.forEach(function(d) { TOWN_MAP[d.name] = d; });
 
 function getFilteredPrice(d) {
   if (currentFilter === 'all') return d.sqm;
-  return d.types[currentFilter] || d.sqm;
+  return d.types[currentFilter] || null;
 }
 
 function getTownPrefKey(townName) {
   var townPrefMap = {
     '検見川浜': 'chiba_mihama_kemigawa',
     '幕張本郷': 'chiba_mihama_makuhari',
-    '幕張': 'chiba_mihama_makuhari',
+    '幕張西': 'chiba_mihama_makuhari',
     '磯辺': 'chiba_mihama_other',
     '真砂': 'chiba_mihama_other',
     '稲毛海岸': 'chiba_mihama_other',
@@ -1425,7 +1411,7 @@ function renderTable() {
     var tsubo = sqmToTsubo(price);
     var trendCls = d.trend === 'up' ? 'trend-up' : d.trend === 'down' ? 'trend-down' : 'trend-flat';
     return '<tr style="cursor:pointer" onclick="focusTown(\'' + d.id + '\')" title="地図で' + d.name + 'を確認する">' +
-      '<td><strong>' + d.name + '</strong><br><span style="font-size:10px;color:var(--text-muted)">' + d.note.slice(0,16) + '…</span></td>' +
+      '<td><strong>' + d.name + '</strong>' + (d.note ? '<br><span style="font-size:10px;color:var(--text-muted)">' + d.note.slice(0,16) + '…</span>' : '') + '</td>' +
       '<td style="text-align:center">' + fmtPrice(d.types.house) + '<br><span style="font-size:10px;color:var(--text-muted)">万円/㎡</span></td>' +
       '<td style="text-align:center">' + fmtPrice(d.types.mansion) + '<br><span style="font-size:10px;color:var(--text-muted)">万円/㎡</span></td>' +
       '<td style="text-align:center">' + fmtPrice(d.types.land) + '<br><span style="font-size:10px;color:var(--text-muted)">万円/㎡</span></td>' +
@@ -1562,7 +1548,6 @@ function shareToLine() {
   var tsubo = sqmToTsubo(getFilteredPrice(top));
   var text = '【美浜区 不動産相場】\n'
     + top.name + 'エリアが区内トップ: ' + (getFilteredPrice(top)/10000).toFixed(1) + '万円/㎡（坪' + tsubo + '万円）' + top.trendLabel + '\n'
-    + '検見川浜69万/坪・磯辺51万/坪・稲毛海岸49万/坪\n'
     + '詳しくはTERRA REALTYの相場マップで確認できます。';
   var url = 'https://terra-realty-jp.github.io/real-estate/mihama/map.html';
   window.open('https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
