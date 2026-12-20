@@ -233,7 +233,7 @@ function checkBanned(html, rel = '') {
 // タグを外した本文で、「利回り」「賃料」の近くに幅のある数字があれば止める。計算ツール（tools/）は対象外。
 function checkUnsourcedNumbers(rel, html) {
   if (rel.startsWith('tools/')) return [];
-  const z2h = t => t.replace(/[０-９．]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+  const z2h = t => t.replace(/％/g, '%').replace(/[０-９．]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
   // 表は1つのかたまり（見出しと数字が別の行でも同じ文として見る）
   let t = html.replace(/<table[\s\S]*?<\/table>/g, m => m.replace(/<[^>]+>/g, ' ') + '。');
   t = t.replace(/<\/(p|li|div|h\d|dd|dt)>/g, '。').replace(/<[^>]+>/g, ' ');
@@ -241,7 +241,7 @@ function checkUnsourcedNumbers(rel, html) {
   const RANGE = /\d+(?:\.\d+)?\s*[〜~～]\s*\d+(?:\.\d+)?\s*(?:万|%)/;
   const KEY = /家賃|賃料|利回り|表面/;
   const NEAR = new RegExp(`(?:${KEY.source})[^。]{0,25}?${RANGE.source}|${RANGE.source}[^。]{0,8}?(?:の家賃|の賃料|の利回り|の家賃収入|の賃料収入|の収入|が見込め)|(?:LDK|DK|K|R)\\b[^。]{0,6}?(?:月\\s*)?\\d{1,2}(?:\\.\\d+)?\\s*[〜~～]\\s*\\d{1,2}(?:\\.\\d+)?\\s*万`);
-  const ALLOW = /(?:賃料|家賃)の\s*\d+(?:\.\d+)?\s*[〜~～]\s*\d+(?:\.\d+)?\s*%|管理委託|仲介手数料|管理料/;
+  const ALLOW = /(?:賃料|家賃)の\s*\d+(?:\.\d+)?\s*[〜~～]\s*\d+(?:\.\d+)?\s*%|管理委託|仲介手数料|管理料|管理費|修繕積立金|金利|表面利回りより/;
   const errs = [];
   for (const sent of t.split('。')) {
     if (NEAR.test(sent) && !ALLOW.test(sent)) {
