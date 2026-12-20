@@ -95,7 +95,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.106.2" integrity="sha384-4Cjkyy4cE1EgIS0C+Y3xzGmJ2noQFRRU91yKAW8IxtPfVtbQXPMqadSc3sYnjwou" crossorigin="anonymous" onerror="window._noSupabase=true"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.106.2/dist/umd/supabase.js" integrity="sha384-m/8UHFJHeU6nrCKP2hBnAseuvAKUmLF+8e5bWos5CJL023vuxX7kiVL5t8yjsJhV" crossorigin="anonymous" onerror="window._noSupabase=true"></script>
   <script src="../supabase-client.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js" integrity="sha384-FcQlsUOd0TJjROrBxhJdUhXTUgNJQxTMcxZe6nHbaEfFL1zjQ+bq/uRoBQxb0KMo" crossorigin="anonymous"></script>
   <style>
@@ -480,9 +480,10 @@
   <div class="note-box">
     <p>
       <strong>データについて：</strong>
-      上記の数値は、国土交通省「不動産取引価格情報」の直近3年分を当サイトが町ごとに集計した中央値です。「最新データ反映済」の表示がないときは、当サイトが以前に手作業でまとめた参考値を表示しています。
+      上記の数値は、国土交通省「不動産取引価格情報」の直近3年分を当サイトが町ごとに集計した中央値です。各町の価格は、直近2四半期に同じ種別の取引が2件以上ある場合だけ表示します。表に出ない町や種別は、取引が少ないため表示していません。地図や表が表示されないときは、データを読み込めていません。時間をおいて開き直してください。
       実際の取引価格は物件の状態・接道・形状・リフォーム歴・売主の事情によって大きく異なります。
-      ※ 取引件数が少ない町は、数件の取引で中央値が大きく動きます。</p>
+      ※ 取引件数が少ない町は、数件の取引で中央値が大きく動きます。
+      地図の町名は、国土交通省のデータの町名（丁目は除く）で、駅名や地域の呼び名ではありません。地図に色のない町の取引は、この地図の数字には入っていません。</p>
   </div>
 
   <div class="section-title">このマップの使い方</div>
@@ -553,98 +554,90 @@
 var WARD_NAME = '若葉区';
 
 // -------- 若葉区エリア別 買い手候補数（参考値）--------
-var DEMAND_DATA = {
-  '千城台': { house: 8, mansion: 12, land: 3 },
-  '都賀':   { house: 6, mansion: 4,  land: 2 },
-  '桜木':   { house: 5, mansion: 2,  land: 2 },
-  'みつわ台':{ house: 4, mansion: 1,  land: 2 },
-  '大宮台': { house: 3, mansion: 1,  land: 1 },
-  '泉':     { house: 2, mansion: 0,  land: 2 },
-  '若松':   { house: 2, mansion: 0,  land: 2 },
-};
+var DEMAND_DATA = {};
 
 // -------- 若葉区 町丁目別 価格データ（2024〜2025年 実取引価格・国交省 不動産取引価格情報）--------
 var TOWN_DATA = [
   {
-    id: 'tsurugashiro', name: '千城台',
+    id: 'tsurugashiro', name: '千城台北',
     lat: 35.618, lng: 140.094,
-    sqm: 95000,
-    trend: 'down', trendLabel: '↓ 軟調',
-    trades: 28,
-    types: { house: 85000, mansion: 110000, land: 80000 },
-    note: '千葉都市モノレール千城台線。昭和40〜50年代の大規模公営・公団団地が集中。築50年超物件多数。建替え問題が重要テーマ。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
     id: 'tsuga', name: '都賀',
     lat: 35.617, lng: 140.120,
-    sqm: 130000,
-    trend: 'flat', trendLabel: '→ 横ばい',
-    trades: 22,
-    types: { house: 128000, mansion: 140000, land: 118000 },
-    note: 'JR総武線都賀駅徒歩圏。若葉区内で最も流動性が高いエリア。一戸建て・マンションともに安定した需要。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
     id: 'sakuragi', name: '桜木',
     lat: 35.628, lng: 140.134,
-    sqm: 130000,
-    trend: 'flat', trendLabel: '→ 横ばい',
-    trades: 18,
-    types: { house: 126000, mansion: null, land: 116000 },
-    note: 'JR総武線桜木駅徒歩圏。閑静な住宅地。都賀エリアに隣接し生活利便性が高い。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
     id: 'mitsuwa', name: 'みつわ台',
     lat: 35.625, lng: 140.112,
-    sqm: 105000,
-    trend: 'flat', trendLabel: '→ 横ばい',
-    trades: 15,
-    types: { house: 102000, mansion: null, land: 94000 },
-    note: '閑静な住宅地。最寄り駅からバス便だが比較的手頃な価格帯で広い一戸建てが多い。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
     id: 'omiyado', name: '大宮台',
     lat: 35.609, lng: 140.124,
-    sqm: 100000,
-    trend: 'flat', trendLabel: '→ 横ばい',
-    trades: 10,
-    types: { house: 98000, mansion: null, land: 90000 },
-    note: '若葉区中部の住宅地。バス便エリア。比較的手頃な価格帯で広い庭付き戸建てが多い。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
-    id: 'izumi', name: '泉',
+    id: 'izumi', name: '和泉町',
     lat: 35.580, lng: 140.152,
-    sqm: 80000,
-    trend: 'down', trendLabel: '↓ 軟調',
-    trades: 8,
-    types: { house: 78000, mansion: null, land: 70000 },
-    note: '若葉区南部の丘陵地帯。自然豊か。最寄り駅から遠く地価は低め。農地・山林も多い。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
-    id: 'wakamatu', name: '若松',
+    id: 'wakamatu', name: '川井町',
     lat: 35.594, lng: 140.105,
-    sqm: 82000,
-    trend: 'down', trendLabel: '↓ 軟調',
-    trades: 7,
-    types: { house: 80000, mansion: null, land: 72000 },
-    note: '若葉区西部の閑静な住宅地。農地も残るエリア。駅から遠く利便性は低め。地図で「若松」として区切った範囲では、約85%が用途地域の指定がない区域（主に市街化調整区域）です。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
-    id: 'sarashina', name: '更科',
+    id: 'sarashina', name: '更科町',
     lat: 35.617656, lng: 140.224317,
-    sqm: 70000,
-    trend: 'down', trendLabel: '↓ 軟調',
-    trades: 5,
-    types: { house: 72000, mansion: null, land: 62000 },
-    note: '若葉区東部の郊外。農地・山林が広がる。駅から遠く地価は区内でも低め。地図で「更科」として区切った範囲は、ほぼ全体が用途地域の指定がない区域（主に市街化調整区域）です。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
-    id: 'noro', name: '野呂',
+    id: 'noro', name: '野呂町',
     lat: 35.576487, lng: 140.23764,
-    sqm: 68000,
-    trend: 'down', trendLabel: '↓ 軟調',
-    trades: 5,
-    types: { house: 70000, mansion: null, land: 60000 },
-    note: '若葉区南東部の丘陵地。自然環境が豊か。バス便中心（大野台・桜山などの住宅地は、このページの集計範囲に含みません）。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   }
 ];
 
@@ -1060,18 +1053,18 @@ TOWN_DATA.forEach(function(d) { TOWN_MAP[d.name] = d; });
 
 function getFilteredPrice(d) {
   if (currentFilter === 'all') return d.sqm;
-  return d.types[currentFilter] || d.sqm;
+  return d.types[currentFilter] || null;
 }
 
 function getTownPrefKey(townName) {
   var townPrefMap = {
-    '千城台': 'chiba_wakaba_tsurugashiro',
+    '千城台北': 'chiba_wakaba_tsurugashiro',
     '都賀': 'chiba_wakaba_tsuga',
     '桜木': 'chiba_wakaba_tsuga',
     'みつわ台': 'chiba_wakaba_other',
     '大宮台': 'chiba_wakaba_other',
-    '泉': 'chiba_wakaba_other',
-    '若松': 'chiba_wakaba_other',
+    '和泉町': 'chiba_wakaba_other',
+    '川井町': 'chiba_wakaba_other',
   };
   return townPrefMap[townName] || 'chiba_wakaba';
 }
@@ -1421,7 +1414,7 @@ function renderTable() {
     var tsubo = sqmToTsubo(price);
     var trendCls = d.trend === 'up' ? 'trend-up' : d.trend === 'down' ? 'trend-down' : 'trend-flat';
     return '<tr style="cursor:pointer" onclick="focusTown(\'' + d.id + '\')" title="地図で' + d.name + 'を確認する">' +
-      '<td><strong>' + d.name + '</strong><br><span style="font-size:10px;color:var(--text-muted)">' + d.note.slice(0,16) + '…</span></td>' +
+      '<td><strong>' + d.name + '</strong>' + (d.note ? '<br><span style="font-size:10px;color:var(--text-muted)">' + d.note.slice(0,16) + '…</span>' : '') + '</td>' +
       '<td style="text-align:center">' + fmtPrice(d.types.house) + '<br><span style="font-size:10px;color:var(--text-muted)">万円/㎡</span></td>' +
       '<td style="text-align:center">' + fmtPrice(d.types.mansion) + '<br><span style="font-size:10px;color:var(--text-muted)">万円/㎡</span></td>' +
       '<td style="text-align:center">' + fmtPrice(d.types.land) + '<br><span style="font-size:10px;color:var(--text-muted)">万円/㎡</span></td>' +
@@ -1554,12 +1547,7 @@ function toggleFaq(i) {
 }
 
 function shareToLine() {
-  var top = TOWN_DATA.slice().sort(function(a,b){ return getFilteredPrice(b)-getFilteredPrice(a); })[0];
-  var tsubo = sqmToTsubo(getFilteredPrice(top));
-  var text = '【若葉区 不動産相場】\n'
-    + top.name + 'エリアが区内トップ: ' + (getFilteredPrice(top)/10000).toFixed(1) + '万円/㎡（坪' + tsubo + '万円）' + top.trendLabel + '\n'
-    + '都賀43万/坪・桜木43万/坪・千城台31万/坪\n'
-    + '詳しくはTERRA REALTYの相場マップで確認できます。';
+  var text = '【若葉区 不動産相場マップ】\n町ごとの取引価格（国土交通省データ）を地図で確認できます。';
   var url = 'https://terra-realty-jp.github.io/real-estate/wakaba/map.html';
   window.open('https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
 }

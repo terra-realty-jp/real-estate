@@ -36,6 +36,9 @@ async def check(browser, path):
     page = await browser.new_page(viewport={'width': 390, 'height': 844})
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e).split('\n')[0]))
+    logs = []
+    page.on('console', lambda m: logs.append(m.text[:160]) if ('Supabase' in m.text or 'supabase' in m.text or 'integrity' in m.text) else None)
+    page.on('requestfailed', lambda r: logs.append('requestfailed ' + r.url[:100]) if 'supabase' in r.url else None)
     problems = []
     try:
         resp = await page.goto(BASE + path, wait_until='load', timeout=45000)
@@ -45,10 +48,18 @@ async def check(browser, path):
         if path.endswith('/map.html'):
             if await page.locator('.leaflet-container').count() == 0:
                 problems.append('地図が描かれていない')
-            if await page.locator('#priceTableBody tr').count() == 0:
-                problems.append('地図の価格表が空')
+            # 価格表は国交省データを読み込んでから描く（手書きの予備の値は持たない。2026-12-20）ので、最大15秒待つ
+            try:
+                await page.wait_for_selector('#priceTableBody tr', timeout=15000)
+            except Exception:  # noqa: BLE001
+                problems.append('地図の価格表が空（データを読み込めていない）' + (' / ' + ' | '.join(logs[:3]) if logs else ''))
     except Exception as e:  # noqa: BLE001
         problems.append(f'開けない: {str(e).splitlines()[0][:150]}')
+    # CDN の integrity（SRI）の不一致は、ライブラリが読み込まれず機能が黙って止まる（2026-12-20 に supabase-js で発生）
+    for l in logs:
+        if 'integrity' in l:
+            problems.append('外部ライブラリの integrity 不一致: ' + l[:150])
+            break
     for e in errors:
         if not any(k in e for k in IGNORE):
             problems.append(f'JSエラー: {e[:200]}')

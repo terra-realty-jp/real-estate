@@ -31,6 +31,9 @@ const BANNED = [
   [/スタッフ回答/, '実在しない回答者の表示'],
   [/無料相談(する|はこちら|を申し込|フォーム|受付)|TERRA[^。<]{0,20}無料相談|当サイトの無料相談/, '終了した相談受付への誘導（無料相談）'],
   [/(国土交通省|国交省)に届け?出られ|届け?出(られ)?た[^。]{0,15}取引価格/, '取引価格の説明の誤り（国交省の取引価格は購入者へのアンケートをもとに公表されたもの）'],
+  [/前後2年間?[^。]{0,20}住宅ローン控除|住宅ローン控除[^。]{0,20}前後2年/, '住宅ローン控除との併用制限の誤り（入居した年とその前2年・後3年）'],
+  [/(?:固定資産税|税額|税負担)が?(?:最大)?6倍/, '言い過ぎ（住宅用地の特例は課税標準を最大1/6にするもので、税額が6倍になるとは限らない）'],
+  [/相続後3年以内に売/, '空き家特例の期限の誤り（相続開始から3年を経過する年の12月31日まで）'],
   [/稲毛本町/, '実在しない町名（稲毛区の町名は「稲毛」1〜3丁目。2026-12-20 に訂正）'],
   [/実際に売れた価格|実際に売れた額|本当に売れる価格/, '取引価格の言い過ぎ（国交省の取引価格はアンケートをもとにした価格で、成約価格そのものではない）'],
   [/リアルタイム(表示|更新|で反映)/, '言い過ぎ（データは四半期ごとの公表を取り込んでいる）'],
@@ -243,6 +246,21 @@ function checkUnsourcedNumbers(rel, html) {
   const NEAR = new RegExp(`(?:${KEY.source})[^。]{0,25}?${RANGE.source}|${RANGE.source}[^。]{0,8}?(?:の家賃|の賃料|の利回り|の家賃収入|の賃料収入|の収入|が見込め)|(?:LDK|DK|K|R)\\b[^。]{0,6}?(?:月\\s*)?\\d{1,2}(?:\\.\\d+)?\\s*[〜~～]\\s*\\d{1,2}(?:\\.\\d+)?\\s*万`);
   const ALLOW = /(?:賃料|家賃)の\s*\d+(?:\.\d+)?\s*[〜~～]\s*\d+(?:\.\d+)?\s*%|管理委託|仲介手数料|管理料|管理費|修繕積立金|金利|表面利回りより/;
   const errs = [];
+  // 町の価格を手で書かない（地図と各ページの表は国交省データから自動で出す。2026-12-20）
+  if (!rel.startsWith('reports/') && !/\/map\.html$/.test(rel)) {
+    const HAND = /(?:㎡単価|坪単価|地価目安)[^。]{0,12}?\d|\d[\d,]*\s*円\/㎡|\d[\d,.]*\s*万円?\/(?:㎡|坪)|坪\s*\d[\d.]*\s*万円/;
+    const m = t.match(HAND);
+    if (m) errs.push(`手書きの町の価格（国交省データの自動表示にする）: 「${m[0]}」`);
+  }
+  // Q&A の例では、根拠のない幅のある数字（価格・期間・件数）を載せない
+  if (/(^|\/)qa\.html$/.test(rel)) {
+    const m = t.match(/\d[\d,.]*\s*[〜~～]\s*\d[\d,.]*\s*(?:万円|万|円|週間|ヶ月|か月|カ月|坪|%|件|倍)/);
+    if (m) errs.push(`Q&Aの例に根拠のない数字: 「${m[0]}」`);
+  }
+  // 一括削除で中身が空になった見出し・要素（2026-12-20 のレビューで多数見つかった）
+  const EMPTY = /<div class="(?:faq-q|faq-a|fail-title|stat-label|stat-val|qa-row-sub|rel-sub|area-name)"[^>]*>\s*<\/div>|<span class="hero-chip">\s*<\/span>|】(?:\\n){3,}/;
+  const em = html.match(EMPTY);
+  if (em) errs.push(`中身が空の要素: 「${em[0].slice(0, 60)}」`);
   for (const sent of t.split('。')) {
     if (NEAR.test(sent) && !ALLOW.test(sent)) {
       errs.push(`根拠のない家賃・利回りの目安（当サイトに家賃の統計はない）: 「${sent.trim().slice(0, 70)}」`);
@@ -263,5 +281,13 @@ for (const rel of files) {
     errs.forEach(e => console.log(`    ${e}`));
   }
 }
+// Q&A の例は data/qa-seed.json から差し替えて表示するので、同じ規則で点検する（2026-12-20）
+try {
+  const seed = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/qa-seed.json'), 'utf8'));
+  const txt = seed.map(q => [q.answer || ''].concat((q.qa_answers || []).map(a => a.body || '')).join('。')).join('。');
+  const html = '<div>' + txt.replace(/</g, '＜') + '</div>';
+  const errs = [...checkBanned(html, 'data/qa-seed.json'), ...checkUnsourcedNumbers('qa.html', html)];
+  if (errs.length) { bad++; console.log('✗ data/qa-seed.json'); errs.forEach(e => console.log(`    ${e}`)); }
+} catch (e) { bad++; console.log('✗ data/qa-seed.json を読めません: ' + e.message); }
 console.log(`点検 ${files.length} ページ / 問題あり ${bad} ページ`);
 process.exit(bad ? 1 : 0);

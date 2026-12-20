@@ -12,6 +12,14 @@ const https = require('https');
 const fs    = require('fs');
 const path  = require('path');
 
+// 2026-12-20: 使用停止。このスクリプトは地域の呼び名（蘇我・幕張本郷など）で町をまとめて地図の形を作っていたため、
+// 実際の町名と合わなかった。今の data/<区>-geojson.json は町名（丁目を除く）に直してある。再実行すると元に戻るので止める。
+// 作り直すときは、fetch-ward-properties.js と同じ「丁目を外した完全一致」の町名にそろえてから使うこと。
+if (require.main === module) {
+  console.error('fetch-ward-geojson.js は使用停止です（理由はファイル冒頭のコメント）。');
+  process.exit(1);
+}
+
 const OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
 
 // 各区の設定

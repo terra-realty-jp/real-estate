@@ -95,7 +95,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.106.2" integrity="sha384-4Cjkyy4cE1EgIS0C+Y3xzGmJ2noQFRRU91yKAW8IxtPfVtbQXPMqadSc3sYnjwou" crossorigin="anonymous" onerror="window._noSupabase=true"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.106.2/dist/umd/supabase.js" integrity="sha384-m/8UHFJHeU6nrCKP2hBnAseuvAKUmLF+8e5bWos5CJL023vuxX7kiVL5t8yjsJhV" crossorigin="anonymous" onerror="window._noSupabase=true"></script>
   <script src="../supabase-client.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js" integrity="sha384-FcQlsUOd0TJjROrBxhJdUhXTUgNJQxTMcxZe6nHbaEfFL1zjQ+bq/uRoBQxb0KMo" crossorigin="anonymous"></script>
   <style>
@@ -480,9 +480,10 @@
   <div class="note-box">
     <p>
       <strong>データについて：</strong>
-      上記の数値は、国土交通省「不動産取引価格情報」の直近3年分を当サイトが町ごとに集計した中央値です。「最新データ反映済」の表示がないときは、当サイトが以前に手作業でまとめた参考値を表示しています。
+      上記の数値は、国土交通省「不動産取引価格情報」の直近3年分を当サイトが町ごとに集計した中央値です。各町の価格は、直近2四半期に同じ種別の取引が2件以上ある場合だけ表示します。表に出ない町や種別は、取引が少ないため表示していません。地図や表が表示されないときは、データを読み込めていません。時間をおいて開き直してください。
       実際の取引価格は物件の状態・接道・形状・リフォーム歴・売主の事情によって大きく異なります。
-      ※ 取引件数が少ない町は、数件の取引で中央値が大きく動きます。</p>
+      ※ 取引件数が少ない町は、数件の取引で中央値が大きく動きます。
+      地図の町名は、国土交通省のデータの町名（丁目は除く）で、駅名や地域の呼び名ではありません。地図に色のない町の取引は、この地図の数字には入っていません。</p>
   </div>
 
   <div class="section-title">このマップの使い方</div>
@@ -553,105 +554,99 @@
 const WARD_NAME = '緑区';
 
 // -------- 緑区エリア別 買い手候補数（参考値）--------
-var DEMAND_DATA = {
-  'おゆみ野':   { house: 8, mansion: 1, land: 3 },
-  '鎌取':       { house: 7, mansion: 1, land: 3 },
-  'あすみが丘': { house: 4, mansion: 0, land: 3 },
-  '土気':       { house: 2, mansion: 0, land: 4 },
-  '誉田':       { house: 2, mansion: 0, land: 4 },
-};
+var DEMAND_DATA = {};
 
 // -------- 緑区 エリア別 価格データ（2024〜2025年 実取引価格・国交省 不動産取引価格情報）--------
 const TOWN_DATA = [
   {
     id: 'oyumino', name: 'おゆみ野',
     lat: 35.552, lng: 140.166,
-    sqm: 105000,
-    trend: 'flat', trendLabel: '→ 横ばい',
-    trades: 32,
-    types: { house: 102000, mansion: null, land: 94000 },
-    note: 'JR外房線鎌取駅徒歩圏の大型ニュータウン。子育て世代の移住需要が根強い。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
-    id: 'kamatoru', name: '鎌取',
+    id: 'kamatoru', name: '鎌取町',
     lat: 35.563, lng: 140.178,
-    sqm: 105000,
-    trend: 'flat', trendLabel: '→ 横ばい',
-    trades: 28,
-    types: { house: 100000, mansion: null, land: 92000 },
-    note: 'JR外房線鎌取駅圏。おゆみ野に隣接し生活利便性が高い。戸建て中心のファミリー住宅地。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
     id: 'asumigaoka', name: 'あすみが丘',
     lat: 35.526, lng: 140.250,
-    sqm: 88000,
-    trend: 'down', trendLabel: '↓ 軟調',
-    trades: 18,
-    types: { house: 85000, mansion: null, land: 78000 },
-    note: '平成初期開発の大規模計画住宅地。バス便エリアのため流動性は低め。高齢化が進み空き家・相続相談が増加中。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
-    id: 'toke', name: '土気',
+    id: 'toke', name: '大金沢町',
     lat: 35.533, lng: 140.270,
-    sqm: 72000,
-    trend: 'down', trendLabel: '↓ 軟調',
-    trades: 15,
-    types: { house: 70000, mansion: null, land: 62000 },
-    note: 'JR外房線土気駅圏の郊外住宅地。自然豊か。農地・山林も多く相続後の農地処分相談が多いエリア。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
-    id: 'honda', name: '誉田',
+    id: 'honda', name: '誉田町',
     lat: 35.543, lng: 140.215,
-    sqm: 68000,
-    trend: 'down', trendLabel: '↓ 軟調',
-    trades: 12,
-    types: { house: 66000, mansion: null, land: 58000 },
-    note: 'JR外房線誉田駅圏の郊外エリア。農地・山林が多い。市街化調整区域の土地が含まれる場合あり。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
-    id: 'hirayama', name: '平山',
+    id: 'hirayama', name: '平山町',
     lat: 35.571251, lng: 140.183506,
-    sqm: 70000,
-    trend: 'down', trendLabel: '↓ 軟調',
-    trades: 8,
-    types: { house: 70000, mansion: null, land: 60000 },
-    note: '誉田・鎌取の中間に位置するエリア。農地が多く、範囲のほぼ全体が市街化調整区域（原則として住宅の新築が制限される）。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
-    id: 'shiina', name: '椎名',
+    id: 'shiina', name: '椎名崎町',
     lat: 35.549513, lng: 140.156982,
-    sqm: 62000,
-    trend: 'down', trendLabel: '↓ 軟調',
-    trades: 6,
-    types: { house: 62000, mansion: null, land: 52000 },
-    note: '緑区西部の農村エリア（椎名崎町など）。市街化調整区域が多く、農地・山林が広がる。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
-    id: 'ochi', name: '越智',
+    id: 'ochi', name: '越智町',
     lat: 35.531026, lng: 140.23646,
-    sqm: 58000,
-    trend: 'down', trendLabel: '↓ 軟調',
-    trades: 5,
-    types: { house: 58000, mansion: null, land: 48000 },
-    note: '緑区南部の丘陵・農村エリア。地価は区内でも低め。広大な土地・山林の処分相談が多い。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
-    id: 'heta', name: '辺田',
+    id: 'heta', name: '辺田町',
     lat: 35.566065, lng: 140.183339,
-    sqm: 65000,
-    trend: 'down', trendLabel: '↓ 軟調',
-    trades: 5,
-    types: { house: 65000, mansion: null, land: 55000 },
-    note: '誉田駅北側の郊外エリア（辺田町）。農地・住宅が混在。バス便中心で手頃な価格帯。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   },
   {
-    id: 'takada', name: '高田',
+    id: 'takada', name: '高田町',
     lat: 35.560716, lng: 140.222128,
-    sqm: 60000,
-    trend: 'down', trendLabel: '↓ 軟調',
-    trades: 5,
-    types: { house: 60000, mansion: null, land: 50000 },
-    note: '緑区東部の農村エリア（高田町）。市街化調整区域が多い。'
+    sqm: null,
+    trend: 'flat', trendLabel: '—',
+    trades: 0,
+    types: { house: null, mansion: null, land: null },
+    note: ''
   }
 ];
 
@@ -1074,16 +1069,16 @@ function normalizeTownName(osmName) {
 
 function getFilteredPrice(d) {
   if (currentFilter === 'all') return d.sqm;
-  return d.types[currentFilter] || d.sqm;
+  return d.types[currentFilter] || null;
 }
 
 function getTownPrefKey(townName) {
   var townPrefMap = {
     'おゆみ野': 'chiba_midori_oyumino',
-    '鎌取':     'chiba_midori_oyumino',
+    '鎌取町':     'chiba_midori_oyumino',
     'あすみが丘': 'chiba_midori_other',
-    '土気':     'chiba_midori_other',
-    '誉田':     'chiba_midori_other',
+    '大金沢町':     'chiba_midori_other',
+    '誉田町':     'chiba_midori_other',
   };
   return townPrefMap[townName] || 'chiba_midori';
 }
@@ -1375,7 +1370,7 @@ function renderTable() {
     var tsubo = sqmToTsubo(price);
     var trendCls = d.trend === 'up' ? 'trend-up' : d.trend === 'down' ? 'trend-down' : 'trend-flat';
     return '<tr style="cursor:pointer" onclick="focusTown(\'' + d.id + '\')" title="地図で' + d.name + 'を確認する">' +
-      '<td><strong>' + d.name + '</strong><br><span style="font-size:10px;color:var(--text-muted)">' + d.note.slice(0,16) + '…</span></td>' +
+      '<td><strong>' + d.name + '</strong>' + (d.note ? '<br><span style="font-size:10px;color:var(--text-muted)">' + d.note.slice(0,16) + '…</span>' : '') + '</td>' +
       '<td style="text-align:center">' + fmtPrice(d.types.house) + '<br><span style="font-size:10px;color:var(--text-muted)">万円/㎡</span></td>' +
       '<td style="text-align:center">' + fmtPrice(d.types.mansion) + '<br><span style="font-size:10px;color:var(--text-muted)">万円/㎡</span></td>' +
       '<td style="text-align:center">' + fmtPrice(d.types.land) + '<br><span style="font-size:10px;color:var(--text-muted)">万円/㎡</span></td>' +
@@ -1523,12 +1518,7 @@ function toggleFaq(i) {
 }
 
 function shareToLine() {
-  var top = TOWN_DATA.slice().sort(function(a,b){ return getFilteredPrice(b)-getFilteredPrice(a); })[0];
-  var tsubo = sqmToTsubo(getFilteredPrice(top));
-  var text = '【緑区 不動産相場】\n'
-    + top.name + 'エリア: ' + (getFilteredPrice(top)/10000).toFixed(1) + '万円/㎡（坪' + tsubo + '万円）' + top.trendLabel + '\n'
-    + 'おゆみ野・鎌取35万/坪・あすみが丘29万/坪・土気24万/坪\n'
-    + '詳しくはTERRA REALTYの相場マップで確認できます。';
+  var text = '【緑区 不動産相場マップ】\n町ごとの取引価格（国土交通省データ）を地図で確認できます。';
   var url = 'https://terra-realty-jp.github.io/real-estate/midori/map.html';
   window.open('https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
 }
