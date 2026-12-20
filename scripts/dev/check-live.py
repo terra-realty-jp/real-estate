@@ -37,7 +37,7 @@ async def check(browser, path):
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e).split('\n')[0]))
     logs = []
-    page.on('console', lambda m: logs.append(m.text[:160]) if ('Supabase' in m.text or 'supabase' in m.text) else None)
+    page.on('console', lambda m: logs.append(m.text[:160]) if ('Supabase' in m.text or 'supabase' in m.text or 'integrity' in m.text) else None)
     page.on('requestfailed', lambda r: logs.append('requestfailed ' + r.url[:100]) if 'supabase' in r.url else None)
     problems = []
     try:
@@ -55,6 +55,11 @@ async def check(browser, path):
                 problems.append('地図の価格表が空（データを読み込めていない）' + (' / ' + ' | '.join(logs[:3]) if logs else ''))
     except Exception as e:  # noqa: BLE001
         problems.append(f'開けない: {str(e).splitlines()[0][:150]}')
+    # CDN の integrity（SRI）の不一致は、ライブラリが読み込まれず機能が黙って止まる（2026-12-20 に supabase-js で発生）
+    for l in logs:
+        if 'integrity' in l:
+            problems.append('外部ライブラリの integrity 不一致: ' + l[:150])
+            break
     for e in errors:
         if not any(k in e for k in IGNORE):
             problems.append(f'JSエラー: {e[:200]}')
