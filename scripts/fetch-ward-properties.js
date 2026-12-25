@@ -265,6 +265,10 @@ async function processWard(cityCode) {
     }
   }
   console.log(`  INSERT 完了: ${inserted}件`);
+  // 町名ごとの件数（エリアページの町名候補の確認用）
+  const byTown = {};
+  allRecords.forEach(r => { byTown[r.town_name] = (byTown[r.town_name] || 0) + 1; });
+  console.log('  町名別件数: ' + Object.entries(byTown).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${t}:${n}`).join(' '));
   // 保存に失敗したら必ず例外にする。以前はエラーを表示するだけで正常終了していたため、
   // 国交省から取得したデータが毎月黙って捨てられていた（2026-06〜11）。
   if (failedBatches > 0) {
