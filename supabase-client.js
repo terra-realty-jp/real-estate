@@ -498,8 +498,8 @@ function sbLogCardUsage(toolId, cardId, action, resultLabel) {
       localStorage.setItem(_CALC_LOG_KEY, JSON.stringify(log));
     } catch(e) {}
   }
-  // Supabaseに非同期送信（カラムがなければ静かに失敗）
-  if (_sbOK && _db) {
+  // 2026-12-25: 利用状況も外部に送らない（利用者の入力・計算結果を預からない方針。端末の localStorage だけに残す）
+  if (false && _sbOK && _db) {
     var payload = {
       tool_id: toolId,
       card_id: cardId,
