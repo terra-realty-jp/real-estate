@@ -6,7 +6,7 @@
  *   node scripts/build-sitemap.js --check  # 今の sitemap.xml が正しいか確かめるだけ（違えば終了コード 1）
  *
  * 決まり
- *   - noindex でない公開 HTML はすべて載せる。noindex のページ・Google の所有確認ファイルは載せない
+ *   - noindex でない公開 HTML（git の管理下）はすべて載せる。noindex・転送用（meta refresh・canonical が別の URL）・Google の所有確認ファイルは載せない
  *   - lastmod は data/sitemap-lastmod.json（台帳）に記録があるページだけに付ける。
  *     記録のないページには付けない。git の日付・今日の日付は使わない（実態と合わない日付で Google を誤らせないため）
  */
@@ -18,19 +18,29 @@ const BASE = 'https://terra-realty-jp.github.io/real-estate/';
 const SKIP_DIR = /^(node_modules|\.preview|\.git|docs|marketing)\//;
 const SKIP_FILE = /^google[0-9a-f]+\.html$/;
 
-function walk(dir, out = []) {
-  for (const e of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
-    const rel = dir ? `${dir}/${e.name}` : e.name;
-    if (e.isDirectory()) { if (!SKIP_DIR.test(rel + '/')) walk(rel, out); }
-    else if (rel.endsWith('.html') && !SKIP_FILE.test(rel)) out.push(rel);
-  }
-  return out;
+// git の管理下にあるファイルだけを見る（.gitignore の社内用ファイルを載せないため。check-site.js と同じ）
+function walk() {
+  const { execSync } = require('child_process');
+  return execSync("git ls-files -- '*.html'", { cwd: ROOT, encoding: 'utf8' })
+    .split('\n').filter(Boolean)
+    .filter(rel => !SKIP_DIR.test(rel) && !SKIP_FILE.test(path.basename(rel)));
 }
 
 function isNoindex(html) { return /<meta[^>]+noindex/i.test(html); }
+function isRedirect(html) { return /<meta[^>]+http-equiv=["']?refresh/i.test(html); }
+// canonical が自分以外を指すページ（転送用など）は正規 URL ではないので載せない
+function canonicalElsewhere(rel, html) {
+  const m = html.match(/<link[^>]+rel=["']canonical["'][^>]*>/i);
+  if (!m) return false;
+  const h = m[0].match(/href=["']([^"']+)["']/i);
+  return !!h && h[1] !== urlOf(rel);
+}
 
 function indexablePages() {
-  return walk('').filter(rel => !isNoindex(fs.readFileSync(path.join(ROOT, rel), 'utf8'))).sort();
+  return walk().filter(rel => {
+    const html = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    return !isNoindex(html) && !isRedirect(html) && !canonicalElsewhere(rel, html);
+  }).sort();
 }
 
 function urlOf(rel) {
@@ -38,6 +48,8 @@ function urlOf(rel) {
   if (rel.endsWith('/index.html')) return BASE + rel.slice(0, -'index.html'.length);
   return BASE + rel;
 }
+
+function xmlEscape(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
 function loadLedger() {
   return JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'sitemap-lastmod.json'), 'utf8')).pages || {};
@@ -52,7 +64,7 @@ function build() {
   const rows = pages.map(rel => {
     const e = ledger[rel];
     const lm = e ? `\n    <lastmod>${e.date}</lastmod>` : '';
-    return `  <url>\n    <loc>${urlOf(rel)}</loc>${lm}\n  </url>`;
+    return `  <url>\n    <loc>${xmlEscape(urlOf(rel))}</loc>${lm}\n  </url>`;
   });
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows.join('\n')}\n</urlset>\n`;
 }
