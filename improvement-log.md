@@ -7511,3 +7511,6 @@ investor_profiles (id, email, town_interests[], property_types[], budget_max, mi
 - **対象**: data/law-radar.json
 - **施策**: 法改正レーダーの定期実行
 - **実装内容**: 令和9年度税制改正大綱（2026-12-25 閣議決定）を一次資料として、既存4件（空き家の3,000万円控除・相続登記の免税・住宅ローン減税・遺言）を更新し、新しい候補3件（登録免許税の40㎡、住宅資金贈与の非課税、固定資産税の負担調整）を追加。strategy の調査役・批判役・判定役で判定し「今回は書かない」（大綱段階で改正法が未成立のため施行日を一次資料で確認できない、遺言は施行政令が未制定、既存の解説にない中身を示せない）。7件とも watch。判定: strategy の debates/2026-12-26-law/04-verdict.md
+
+## 2027-01-02 sitemap の是正（A1改）
+- sitemap を台帳（data/sitemap-lastmod.json）から作る scripts/build-sitemap.js を追加。130ページ（転送用の inage/honne.html は除外）、lastmod は根拠のある129ページだけ。check-site に sitemap の点検を追加
