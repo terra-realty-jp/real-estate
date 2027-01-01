@@ -295,5 +295,23 @@ try {
   const errs = [...checkBanned(html, 'data/qa-seed.json'), ...checkUnsourcedNumbers('qa.html', html)];
   if (errs.length) { bad++; console.log('✗ data/qa-seed.json'); errs.forEach(e => console.log(`    ${e}`)); }
 } catch (e) { bad++; console.log('✗ data/qa-seed.json を読めません: ' + e.message); }
+// sitemap を事実どおりに保つ（A1改・2027-01-02）: 全ページ点検のときだけ
+if (!process.argv.slice(2).length) {
+  const sm = require(path.join(ROOT, 'scripts', 'build-sitemap.js'));
+  const errs = sm.checkLedger();
+  if (fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8') !== sm.build()) {
+    errs.push('sitemap.xml が台帳（data/sitemap-lastmod.json）・ページと合っていない。noindex でないページが抜けている／noindex のページが入っている／台帳にない lastmod がある。node scripts/build-sitemap.js を実行する');
+  }
+  if (errs.length) { bad++; console.log('✗ sitemap.xml'); errs.forEach(e => console.log(`    ${e}`)); }
+  // 本文を変えたのに台帳を変えていないページは警告だけ（重要な変更かどうかは reviewer が判断する）
+  try {
+    const base = sh('git merge-base HEAD origin/dev').trim();
+    const changed = sh(`git diff --name-only ${base} -- '*.html'`).split('\n').filter(Boolean);
+    const ledgerChanged = sh(`git diff --name-only ${base} -- data/sitemap-lastmod.json`).trim() !== '';
+    const listed = new Set(sm.indexablePages());
+    const hit = changed.filter(r => listed.has(r));
+    if (hit.length && !ledgerChanged) console.log(`⚠ 本文を変えたページがあるが台帳は変わっていない（重要な変更なら data/sitemap-lastmod.json を更新）: ${hit.slice(0, 5).join(', ')}${hit.length > 5 ? ' ほか' : ''}`);
+  } catch (e) { /* origin/dev がない環境では警告を省く */ }
+}
 console.log(`点検 ${files.length} ページ / 問題あり ${bad} ページ`);
 process.exit(bad ? 1 : 0);

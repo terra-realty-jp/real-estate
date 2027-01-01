@@ -10,7 +10,7 @@
  * 生成物:
  *   reports/market/YYYY-MM.html  … 当月レポート（6区の中央値・取引件数・前年比）
  *   reports/market/index.html    … アーカイブ一覧
- *   sitemap.xml                  … 当月URLを追記（未登録の場合のみ）
+ *   sitemap.xml                  … 台帳（data/sitemap-lastmod.json）とページから作り直す（台帳には書かない）
  *
  * 実行: node scripts/generate-market-report.js
  * 環境変数: SUPABASE_URL / SUPABASE_ANON_KEY（未設定時は公開anonキーを使用）
@@ -215,17 +215,11 @@ ${list}
 `;
 }
 
-function addToSitemap(urls) {
-  const p = path.join(ROOT, 'sitemap.xml');
-  let xml = fs.readFileSync(p, 'utf8');
-  let added = 0;
-  for (const u of urls) {
-    if (xml.includes(`<loc>${u}</loc>`)) continue;
-    xml = xml.replace('</urlset>', `  <url><loc>${u}</loc></url>\n</urlset>`);
-    added++;
-  }
-  if (added) fs.writeFileSync(p, xml);
-  return added;
+// sitemap は台帳（data/sitemap-lastmod.json）とページから作り直す（A1改・2027-01-02）。
+// 台帳の日付は「本番に反映した PR のマージ日」なので、ここでは台帳に書かない。
+// 新しいレポートは lastmod なしで載り、本番に出した後に PR 番号つきで台帳に記録する。
+function updateSitemap() {
+  fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), require('./build-sitemap.js').build());
 }
 
 (async () => {
@@ -253,9 +247,6 @@ function addToSitemap(urls) {
     });
   fs.writeFileSync(path.join(dir, 'index.html'), buildIndexHtml(entries));
 
-  const added = addToSitemap([
-    `${BASE_URL}/reports/market/`,
-    `${BASE_URL}/reports/market/${ym}.html`,
-  ]);
-  console.log(`生成完了: reports/market/${ym}.html（アーカイブ${entries.length}件 / sitemap追加${added}件）`);
+  updateSitemap();
+  console.log(`生成完了: reports/market/${ym}.html（アーカイブ${entries.length}件 / sitemap を台帳から作り直し）`);
 })().catch(e => { console.error(e.message); process.exit(1); });
