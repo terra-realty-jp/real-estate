@@ -7511,3 +7511,9 @@ investor_profiles (id, email, town_interests[], property_types[], budget_max, mi
 - **対象**: data/law-radar.json
 - **施策**: 法改正レーダーの定期実行
 - **実装内容**: 令和9年度税制改正大綱（2026-12-25 閣議決定）を一次資料として、既存4件（空き家の3,000万円控除・相続登記の免税・住宅ローン減税・遺言）を更新し、新しい候補3件（登録免許税の40㎡、住宅資金贈与の非課税、固定資産税の負担調整）を追加。strategy の調査役・批判役・判定役で判定し「今回は書かない」（大綱段階で改正法が未成立のため施行日を一次資料で確認できない、遺言は施行政令が未制定、既存の解説にない中身を示せない）。7件とも watch。判定: strategy の debates/2026-12-26-law/04-verdict.md
+
+## 2027-01-02 ハザードマップの記述の是正（W4）
+
+- **対象**: chuo・hanami・inage・midori・mihama・wakaba の map.html、inage/area-todoroki.html、inage/qa.html、tools/2-akiya-hunter.html、tools/3-owner-direct.html、tools/5-toushi-bunseki.html
+- **施策**: strategy 第9回判定の是正2（W4）
+- **実装内容**: ハザード関連の83か所を千葉市の一次資料と照合し、誤り27か所を直した（出典のない地域のリスク断定の削除・置き換え、標高図の「安定地盤」等の削除、区域外＝リスクなしの表現、重ねるハザードマップで正確なリスクが分かるという案内、重説の義務の対象）。土砂災害レイヤーのラベル等6か所は照合できず保留。一覧: strategy の evidence/2027-01-w4-hazard.md
