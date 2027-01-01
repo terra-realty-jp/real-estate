@@ -14,11 +14,11 @@
 ---
 
 ## 2027-01-02 sitemap を台帳から作る（strategy 第9回 A1改）
-- sitemap.xml は `node scripts/build-sitemap.js` で作る。noindex でない公開 HTML をすべて載せ（131本）、noindex・Google の所有確認ファイル・llms.txt は載せない
-- `lastmod` は `data/sitemap-lastmod.json`（台帳）に記録があるページだけ。日付は本番に反映した PR のマージ日（日本時間）と PR の URL。記録がない2本（inage/honne.html・privacy.html）には付けない。リポジトリ作り直しの日（2026-12-06）・今日の日付での一括書き換え・git の日付は使わない。PR #49（リンクの差し替えのみ）は重要な変更に数えない
-- 理由: lastmod が 2026-05/06 のまま固定で実態と合わず、検索に出してよい2本（inage/honne.html・inage/kaisei-jusho-touki.html）が抜けていた。Google は lastmod を実態と合うときだけ使う
-- 再発防止: check-site.js が sitemap と台帳のずれを止める。本文を変えて台帳を変えないときは警告。毎月のレポート生成は台帳に記録して作り直す
-- 実験との対応: strategy `experiments.md` の是正 A1改
+| 項目 | 内容 |
+|---|---|
+| 決定 | sitemap.xml を `node scripts/build-sitemap.js` で作る。noindex でない公開 HTML をすべて載せ（131本）、noindex・Google の所有確認ファイル・llms.txt は載せない。`lastmod` は `data/sitemap-lastmod.json`（台帳）に記録があるページだけに付ける（日付は本番に反映した PR のマージ日・日本時間、PR の URL つき）。記録がない inage/honne.html・privacy.html には付けない。2026-12-06（リポジトリ作り直し）・今日の日付の一括書き換え・git の日付は使わない。PR #49（リンクの差し替えのみ）は重要な変更に数えない |
+| 理由 | lastmod が 2026-05/06 のまま固定で実態と合わず、検索に出してよい2本（inage/honne.html・inage/kaisei-jusho-touki.html）が抜けていた。Google は lastmod を実態と合うときだけ使う |
+| 影響 | `scripts/build-sitemap.js`・`data/sitemap-lastmod.json`・`scripts/dev/check-site.js`（ずれを止める。本文を変えて台帳を変えないときは警告）・`scripts/generate-market-report.js`・`monthly-market-report.yml`。strategy `experiments.md` の是正 A1改 |
 
 ## 2026-12-25 残りの片付け（利用状況を外部に送らない・町名の合わないページ・根拠のない煽り文言・制度の改正予定）
 | 項目 | 内容 |
