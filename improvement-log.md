@@ -7514,3 +7514,10 @@ investor_profiles (id, email, town_interests[], property_types[], budget_max, mi
 
 ## 2027-01-02 sitemap の是正（A1改）
 - sitemap を台帳（data/sitemap-lastmod.json）から作る scripts/build-sitemap.js を追加。130ページ（転送用の inage/honne.html は除外）、lastmod は根拠のある129ページだけ。check-site に sitemap の点検を追加
+
+## 2027-01-02 ハザードマップの記述の是正（W4）
+
+- **対象**: chuo・hanami・inage・midori・mihama・wakaba の map.html、inage/area-todoroki.html、inage/qa.html、tools/2-akiya-hunter.html、tools/3-owner-direct.html、tools/5-toushi-bunseki.html
+- **施策**: strategy 第9回判定の是正2（W4）
+- **実装内容**: ハザード関連の83か所を千葉市の一次資料と照合し、誤り27か所を直した（出典のない地域のリスク断定の削除・置き換え、標高図の「安定地盤」等の削除、区域外＝リスクなしの表現、重ねるハザードマップで正確なリスクが分かるという案内、重説の義務の対象）。土砂災害レイヤーのラベルを「土石流」に狭めた（タイル一覧は未照合）。一覧: strategy の evidence/2027-01-w4-hazard.md
+- 追加（司令塔）: tools/2 の浸水による価格下落計算カード・tools/5 のハザードリスク別要求利回りカードを削除（出典のない数字）。tools/2 の説明文「82種類」を修正
