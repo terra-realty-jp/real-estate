@@ -13,6 +13,13 @@
 
 ---
 
+## 2027-01-02 プライバシーポリシーを実態に合わせる（strategy 第10回 是正 A2）
+| 項目 | 内容 |
+|---|---|
+| 決定 | privacy.html の「ツールの利用記録を Supabase に記録している」を削除し、最終更新日を 2027-01-02 に |
+| 理由 | 2026-12-25 から card_usage_log への送信を止めており、書いてあることと実態が食い違っていた |
+| 影響 | privacy.html。利用者の入力を送る処理（area_buyer_count・tool_submissions・card_usage_log・qa_questions の投稿）はすべて止まっている（qa の投稿フォームは閉鎖表示、DB 側も anon は SELECT のみ） |
+
 ## 2027-01-02 sitemap を台帳から作る（strategy 第9回 A1改）
 | 項目 | 内容 |
 |---|---|
